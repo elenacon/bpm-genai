@@ -1,0 +1,8 @@
+﻿variant,in_file,pm4py_sees
+Register Claim -> Verify Documents -> Evaluate Claim -> Approve Claim -> Close Claim,96,82
+Register Claim -> Verify Documents -> Approve Claim -> Evaluate Claim -> Close Claim,4,6
+Register Claim -> Verify Documents -> Evaluate Claim -> Close Claim -> Approve Claim,0,5
+Verify Documents -> Evaluate Claim -> Approve Claim -> Close Claim,0,3
+Register Claim -> Verify Documents -> Evaluate Claim -> Approve Claim,0,2
+Register Claim -> Evaluate Claim -> Verify Documents -> Approve Claim -> Close Claim,0,1
+Register Claim -> Evaluate Claim -> Approve Claim -> Close Claim -> Verify Documents,0,1

@@ -1,0 +1,16 @@
+﻿row,CaseID,Activity,Timestamp,error_type,explanation,detail
+25,Case_5,Approve Claim,2026-09-05T13:55:00,E3_negative_duration,Το timestamp είναι πριν από το προηγούμενο event του case: αρνητική διάρκεια.,15 λεπτά πριν από το 'Evaluate Claim'
+30,Case_6,Approve Claim,2026-09-06T11:32:00,E3_negative_duration,Το timestamp είναι πριν από το προηγούμενο event του case: αρνητική διάρκεια.,15 λεπτά πριν από το 'Evaluate Claim'
+64,Case_13,Evaluate Claim,2026-09-13T16,E2_truncated_format,"Λείπουν τα λεπτά (π.χ. '2026-09-13T16'). Διαβάζεται ως 16:00, άρα μπορεί να απέχει έως 59 λεπτά.",διαβάζεται ως 16:00
+78,Case_16,Verify Documents,2026-09-16T12,E2_truncated_format,"Λείπουν τα λεπτά (π.χ. '2026-09-13T16'). Διαβάζεται ως 16:00, άρα μπορεί να απέχει έως 59 λεπτά.",διαβάζεται ως 12:00
+97,Case_20,Register Claim,2026-09-20T10,E2_truncated_format,"Λείπουν τα λεπτά (π.χ. '2026-09-13T16'). Διαβάζεται ως 16:00, άρα μπορεί να απέχει έως 59 λεπτά.",διαβάζεται ως 10:00
+138,Case_28,Verify Documents,,E1_missing,Κενό timestamp: το event δεν μπορεί να τοποθετηθεί στον χρόνο και το PM4PY το διαγράφει.,
+155,Case_31,Approve Claim,2026-10-01T13:03:00,E3_negative_duration,Το timestamp είναι πριν από το προηγούμενο event του case: αρνητική διάρκεια.,15 λεπτά πριν από το 'Evaluate Claim'
+169,Case_34,Evaluate Claim,,E1_missing,Κενό timestamp: το event δεν μπορεί να τοποθετηθεί στον χρόνο και το PM4PY το διαγράφει.,
+300,Case_60,Approve Claim,2026-10-30T15:36:00,E3_negative_duration,Το timestamp είναι πριν από το προηγούμενο event του case: αρνητική διάρκεια.,15 λεπτά πριν από το 'Evaluate Claim'
+349,Case_70,Evaluate Claim,,E1_missing,Κενό timestamp: το event δεν μπορεί να τοποθετηθεί στον χρόνο και το PM4PY το διαγράφει.,
+376,Case_75,Close Claim,2026-11-14T16,E2_truncated_format,"Λείπουν τα λεπτά (π.χ. '2026-09-13T16'). Διαβάζεται ως 16:00, άρα μπορεί να απέχει έως 59 λεπτά.",διαβάζεται ως 16:00
+382,Case_77,Register Claim,,E1_missing,Κενό timestamp: το event δεν μπορεί να τοποθετηθεί στον χρόνο και το PM4PY το διαγράφει.,
+405,Case_81,Approve Claim,2026-11-20T13:18:00,E3_negative_duration,Το timestamp είναι πριν από το προηγούμενο event του case: αρνητική διάρκεια.,15 λεπτά πριν από το 'Evaluate Claim'
+419,Case_84,Evaluate Claim,,E1_missing,Κενό timestamp: το event δεν μπορεί να τοποθετηθεί στον χρόνο και το PM4PY το διαγράφει.,
+466,Case_93,Close Claim,2026-12-02T15,E2_truncated_format,"Λείπουν τα λεπτά (π.χ. '2026-09-13T16'). Διαβάζεται ως 16:00, άρα μπορεί να απέχει έως 59 λεπτά.",διαβάζεται ως 15:00

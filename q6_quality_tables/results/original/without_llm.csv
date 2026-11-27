@@ -1,0 +1,3 @@
+﻿solution,precision,recall,f1,detection_accuracy,hallucination,TP,FP,FN,TN,rows_dropped,rows_added,trace_validity
+Λύση Α — Στατιστική,1.0,1.0,1.0,1.0,0.0,15,0,0,485,0,0,0.93
+Λύση Β — Machine Learning,1.0,1.0,1.0,1.0,0.0,15,0,0,485,0,0,0.93

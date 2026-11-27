@@ -1,0 +1,5 @@
+# Όλα τα παραπάνω + ό,τι χρειάζονται τα Ερωτήματα 1 και 2 (μόνο στον υπολογιστή σας).
+# Για τις εικόνες των Petri nets χρειάζεται και το πρόγραμμα Graphviz: https://graphviz.org/download/
+-r requirements.txt
+pm4py>=2.7
+matplotlib>=3.8

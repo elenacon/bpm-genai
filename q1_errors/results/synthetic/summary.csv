@@ -1,0 +1,5 @@
+﻿error_type,events,cases
+E1_missing,5,"Case_18, Case_50, Case_71, Case_75, Case_86"
+E2_truncated_format,5,"Case_23, Case_27, Case_30, Case_49, Case_72"
+E3_negative_duration,5,"Case_5, Case_9, Case_12, Case_57, Case_79"
+E4_extreme_outlier,4,"Case_3, Case_7, Case_46, Case_67"

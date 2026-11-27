@@ -1,0 +1,9 @@
+# Η εφαρμογή (streamlit run app.py) και τα Ερωτήματα 3-7.
+# Αυτό το αρχείο διαβάζει και το Streamlit Community Cloud.
+streamlit>=1.50
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.4
+plotly>=5.20
+openai>=1.40
+tabulate>=0.9

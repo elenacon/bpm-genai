@@ -1,0 +1,7 @@
+﻿log,miner,variants,fitness,precision,fitting_traces_%,sound,places,transitions,silent_transitions
+raw,alpha,5,0.937,1.0,0.0,False,8,5,0
+raw,heuristic,5,0.977,1.0,84.0,True,8,6,1
+raw,inductive,5,1.0,0.729,100.0,True,8,9,4
+repaired,alpha,2,1.0,1.0,100.0,True,7,5,0
+repaired,heuristic,2,0.991,1.0,93.0,True,8,5,0
+repaired,inductive,2,1.0,1.0,100.0,True,7,5,0
