@@ -22,7 +22,7 @@ Case_4,Close Claim,2026-09-04T16:29:00,User_C,51,2026-09-04T16:29:00,,False
 Case_5,Register Claim,2026-09-05T11:50:00,User_A,290,2026-09-05T11:50:00,,False
 Case_5,Verify Documents,2026-09-05T13:00:00,User_B,485,2026-09-05T13:00:00,,False
 Case_5,Evaluate Claim,2026-09-05T15:06:00,User_E,473,2026-09-05T15:06:00,,False
-Case_5,Approve Claim,2026-09-05T15:56:00,User_E,68,2026-09-05T14:37:00,E3_negative_duration,True
+Case_5,Approve Claim,2026-09-05T15:55:00,User_E,68,2026-09-05T14:37:00,E3_negative_duration,True
 Case_5,Close Claim,2026-09-05T16:37:00,User_D,160,2026-09-05T16:37:00,,False
 Case_6,Register Claim,2026-09-06T11:24:00,User_D,442,2026-09-06T11:24:00,,False
 Case_6,Verify Documents,2026-09-06T12:26:00,User_D,212,2026-09-06T12:26:00,,False
@@ -41,7 +41,7 @@ Case_8,Approve Claim,2026-09-08T13:44:00,User_A,348,2026-09-08T13:44:00,,False
 Case_8,Close Claim,2026-09-08T14:52:00,User_E,431,2026-09-08T14:52:00,,False
 Case_9,Register Claim,2026-09-09T11:38:00,User_E,483,2026-09-09T11:38:00,,False
 Case_9,Verify Documents,2026-09-09T12:55:00,User_C,176,2026-09-09T12:55:00,,False
-Case_9,Evaluate Claim,2026-09-09T14:22:00,User_A,388,2026-09-09T12:45:00,E3_negative_duration,True
+Case_9,Evaluate Claim,2026-09-09T14:23:00,User_A,388,2026-09-09T12:45:00,E3_negative_duration,True
 Case_9,Approve Claim,2026-09-09T15:25:00,User_E,72,2026-09-09T15:25:00,,False
 Case_9,Close Claim,2026-09-09T16:05:00,User_A,487,2026-09-09T16:05:00,,False
 Case_10,Register Claim,2026-09-10T11:45:00,User_A,219,2026-09-10T11:45:00,,False
@@ -58,7 +58,7 @@ Case_12,Register Claim,2026-09-12T12:34:00,User_A,316,2026-09-12T12:34:00,,False
 Case_12,Verify Documents,2026-09-12T13:42:00,User_B,358,2026-09-12T13:42:00,,False
 Case_12,Evaluate Claim,2026-09-12T15:23:00,User_E,284,2026-09-12T15:23:00,,False
 Case_12,Approve Claim,2026-09-12T16:33:00,User_D,460,2026-09-12T16:33:00,,False
-Case_12,Close Claim,2026-09-12T17:24:00,User_C,470,2026-09-12T16:24:00,E3_negative_duration,True
+Case_12,Close Claim,2026-09-12T17:25:00,User_C,470,2026-09-12T16:24:00,E3_negative_duration,True
 Case_13,Register Claim,2026-09-13T11:31:00,User_D,385,2026-09-13T11:31:00,,False
 Case_13,Verify Documents,2026-09-13T12:40:00,User_E,340,2026-09-13T12:40:00,,False
 Case_13,Evaluate Claim,2026-09-13T14:20:00,User_A,432,2026-09-13T14:20:00,,False
@@ -112,7 +112,7 @@ Case_22,Close Claim,2026-09-22T16:04:00,User_E,435,2026-09-22T16:04:00,,False
 Case_23,Register Claim,2026-09-23T11:32:00,User_B,429,2026-09-23T11:32:00,,False
 Case_23,Verify Documents,2026-09-23T12:27:00,User_B,119,2026-09-23T12:27:00,,False
 Case_23,Evaluate Claim,2026-09-23T13:13:00,User_A,106,2026-09-23T13:13:00,,False
-Case_23,Approve Claim,2026-09-23T14:17:00,User_D,348,2026-09-23T14,E2_truncated_format,True
+Case_23,Approve Claim,2026-09-23T14:16:00,User_D,348,2026-09-23T14,E2_truncated_format,True
 Case_23,Close Claim,2026-09-23T15:09:00,User_E,187,2026-09-23T15:09:00,,False
 Case_24,Register Claim,2026-09-24T09:57:00,User_D,448,2026-09-24T09:57:00,,False
 Case_24,Verify Documents,2026-09-24T10:48:00,User_C,138,2026-09-24T10:48:00,,False
@@ -121,8 +121,8 @@ Case_24,Approve Claim,2026-09-24T13:07:00,User_D,93,2026-09-24T13:07:00,,False
 Case_24,Close Claim,2026-09-24T13:54:00,User_A,335,2026-09-24T13:54:00,,False
 Case_25,Register Claim,2026-09-25T11:54:00,User_E,213,2026-09-25T11:54:00,,False
 Case_25,Verify Documents,2026-09-25T12:40:00,User_B,87,2026-09-25T12:40:00,,False
-Case_25,Approve Claim,2026-09-25T13:57:00,User_E,206,2026-09-25T13:57:00,,False
-Case_25,Evaluate Claim,2026-09-25T15:06:00,User_D,260,2026-09-25T15:06:00,,False
+Case_25,Approve Claim,2026-09-25T15:06:00,User_E,206,2026-09-25T13:57:00,E5_activity_order,True
+Case_25,Evaluate Claim,2026-09-25T13:57:00,User_D,260,2026-09-25T15:06:00,E5_activity_order,True
 Case_25,Close Claim,2026-09-25T15:39:00,User_A,348,2026-09-25T15:39:00,,False
 Case_26,Register Claim,2026-09-26T10:15:00,User_D,476,2026-09-26T10:15:00,,False
 Case_26,Verify Documents,2026-09-26T11:26:00,User_E,221,2026-09-26T11:26:00,,False
@@ -166,8 +166,8 @@ Case_33,Approve Claim,2026-10-03T13:46:00,User_C,487,2026-10-03T13:46:00,,False
 Case_33,Close Claim,2026-10-03T14:51:00,User_C,397,2026-10-03T14:51:00,,False
 Case_34,Register Claim,2026-10-04T10:50:00,User_B,464,2026-10-04T10:50:00,,False
 Case_34,Verify Documents,2026-10-04T11:47:00,User_B,224,2026-10-04T11:47:00,,False
-Case_34,Approve Claim,2026-10-04T13:08:00,User_A,116,2026-10-04T13:08:00,,False
-Case_34,Evaluate Claim,2026-10-04T13:45:00,User_A,392,2026-10-04T13:45:00,,False
+Case_34,Approve Claim,2026-10-04T13:45:00,User_A,116,2026-10-04T13:08:00,E5_activity_order,True
+Case_34,Evaluate Claim,2026-10-04T13:08:00,User_A,392,2026-10-04T13:45:00,E5_activity_order,True
 Case_34,Close Claim,2026-10-04T14:41:00,User_E,422,2026-10-04T14:41:00,,False
 Case_35,Register Claim,2026-10-05T10:24:00,User_A,246,2026-10-05T10:24:00,,False
 Case_35,Verify Documents,2026-10-05T11:18:00,User_A,356,2026-10-05T11:18:00,,False
@@ -227,7 +227,7 @@ Case_45,Close Claim,2026-10-15T15:45:00,User_C,292,2026-10-15T15:45:00,,False
 Case_46,Register Claim,2026-10-16T11:20:00,User_E,88,2026-10-16T11:20:00,,False
 Case_46,Verify Documents,2026-10-16T12:37:00,User_E,303,2026-10-16T12:37:00,,False
 Case_46,Evaluate Claim,2026-10-16T14:16:00,User_A,470,2026-10-16T14:16:00,,False
-Case_46,Approve Claim,2026-10-16T15:14:00,User_E,254,2026-10-20T15:25:00,E4_extreme_outlier,True
+Case_46,Approve Claim,2026-10-16T15:13:00,User_E,254,2026-10-20T15:25:00,E4_extreme_outlier,True
 Case_46,Close Claim,2026-10-16T16:01:00,User_A,298,2026-10-16T16:01:00,,False
 Case_47,Register Claim,2026-10-17T12:16:00,User_C,196,2026-10-17T12:16:00,,False
 Case_47,Verify Documents,2026-10-17T13:08:00,User_B,55,2026-10-17T13:08:00,,False
@@ -243,7 +243,7 @@ Case_49,Register Claim,2026-10-19T12:44:00,User_B,241,2026-10-19T12:44:00,,False
 Case_49,Verify Documents,2026-10-19T13:45:00,User_C,82,2026-10-19T13:45:00,,False
 Case_49,Evaluate Claim,2026-10-19T14:39:00,User_D,77,2026-10-19T14:39:00,,False
 Case_49,Approve Claim,2026-10-19T15:31:00,User_B,410,2026-10-19T15:31:00,,False
-Case_49,Close Claim,2026-10-19T16:22:00,User_B,90,2026-10-19T16,E2_truncated_format,True
+Case_49,Close Claim,2026-10-19T16:23:00,User_B,90,2026-10-19T16,E2_truncated_format,True
 Case_50,Register Claim,2026-10-20T12:19:00,User_D,371,,E1_missing,True
 Case_50,Verify Documents,2026-10-20T13:21:00,User_E,65,2026-10-20T13:21:00,,False
 Case_50,Evaluate Claim,2026-10-20T15:10:00,User_E,438,2026-10-20T15:10:00,,False
@@ -283,7 +283,7 @@ Case_57,Register Claim,2026-10-27T10:03:00,User_A,70,2026-10-27T10:03:00,,False
 Case_57,Verify Documents,2026-10-27T11:04:00,User_B,408,2026-10-27T11:04:00,,False
 Case_57,Evaluate Claim,2026-10-27T12:42:00,User_D,396,2026-10-27T12:42:00,,False
 Case_57,Approve Claim,2026-10-27T13:56:00,User_E,317,2026-10-27T13:56:00,,False
-Case_57,Close Claim,2026-10-27T14:47:00,User_D,228,2026-10-27T13:49:00,E3_negative_duration,True
+Case_57,Close Claim,2026-10-27T14:48:00,User_D,228,2026-10-27T13:49:00,E3_negative_duration,True
 Case_58,Register Claim,2026-10-28T12:08:00,User_B,165,2026-10-28T12:08:00,,False
 Case_58,Verify Documents,2026-10-28T13:15:00,User_E,247,2026-10-28T13:15:00,,False
 Case_58,Evaluate Claim,2026-10-28T13:59:00,User_A,113,2026-10-28T13:59:00,,False
@@ -291,8 +291,8 @@ Case_58,Approve Claim,2026-10-28T15:02:00,User_B,338,2026-10-28T15:02:00,,False
 Case_58,Close Claim,2026-10-28T15:52:00,User_E,112,2026-10-28T15:52:00,,False
 Case_59,Register Claim,2026-10-29T12:49:00,User_B,441,2026-10-29T12:49:00,,False
 Case_59,Verify Documents,2026-10-29T13:53:00,User_E,148,2026-10-29T13:53:00,,False
-Case_59,Approve Claim,2026-10-29T14:58:00,User_A,432,2026-10-29T14:58:00,,False
-Case_59,Evaluate Claim,2026-10-29T15:59:00,User_A,230,2026-10-29T15:59:00,,False
+Case_59,Approve Claim,2026-10-29T15:59:00,User_A,432,2026-10-29T14:58:00,E5_activity_order,True
+Case_59,Evaluate Claim,2026-10-29T14:58:00,User_A,230,2026-10-29T15:59:00,E5_activity_order,True
 Case_59,Close Claim,2026-10-29T16:31:00,User_A,60,2026-10-29T16:31:00,,False
 Case_60,Register Claim,2026-10-30T10:26:00,User_C,133,2026-10-30T10:26:00,,False
 Case_60,Verify Documents,2026-10-30T11:40:00,User_C,328,2026-10-30T11:40:00,,False
@@ -332,7 +332,7 @@ Case_66,Close Claim,2026-11-05T15:15:00,User_C,298,2026-11-05T15:15:00,,False
 Case_67,Register Claim,2026-11-06T11:16:00,User_A,138,2026-11-06T11:16:00,,False
 Case_67,Verify Documents,2026-11-06T12:28:00,User_B,388,2026-11-06T12:28:00,,False
 Case_67,Evaluate Claim,2026-11-06T14:15:00,User_D,460,2026-11-06T14:15:00,,False
-Case_67,Approve Claim,2026-11-06T15:27:00,User_B,215,2026-11-09T15:26:00,E4_extreme_outlier,True
+Case_67,Approve Claim,2026-11-06T15:26:00,User_B,215,2026-11-09T15:26:00,E4_extreme_outlier,True
 Case_67,Close Claim,2026-11-06T16:26:00,User_C,465,2026-11-06T16:26:00,,False
 Case_68,Register Claim,2026-11-07T10:31:00,User_E,336,2026-11-07T10:31:00,,False
 Case_68,Verify Documents,2026-11-07T11:36:00,User_B,383,2026-11-07T11:36:00,,False
@@ -353,7 +353,7 @@ Case_71,Register Claim,2026-11-10T11:26:00,User_C,287,2026-11-10T11:26:00,,False
 Case_71,Verify Documents,2026-11-10T12:19:00,User_A,227,2026-11-10T12:19:00,,False
 Case_71,Evaluate Claim,2026-11-10T13:51:00,User_A,421,2026-11-10T13:51:00,,False
 Case_71,Approve Claim,2026-11-10T15:03:00,User_C,207,2026-11-10T15:03:00,,False
-Case_71,Close Claim,2026-11-10T15:54:00,User_A,252,,E1_missing,True
+Case_71,Close Claim,2026-11-10T15:55:00,User_A,252,,E1_missing,True
 Case_72,Register Claim,2026-11-11T12:51:00,User_A,52,2026-11-11T12,E2_truncated_format,True
 Case_72,Verify Documents,2026-11-11T13:53:00,User_C,285,2026-11-11T13:53:00,,False
 Case_72,Evaluate Claim,2026-11-11T15:35:00,User_C,392,2026-11-11T15:35:00,,False
@@ -392,12 +392,12 @@ Case_78,Close Claim,2026-11-17T15:59:00,User_B,190,2026-11-17T15:59:00,,False
 Case_79,Register Claim,2026-11-18T10:22:00,User_A,267,2026-11-18T10:22:00,,False
 Case_79,Verify Documents,2026-11-18T11:24:00,User_E,296,2026-11-18T11:24:00,,False
 Case_79,Evaluate Claim,2026-11-18T12:49:00,User_A,322,2026-11-18T12:49:00,,False
-Case_79,Approve Claim,2026-11-18T13:38:00,User_D,271,2026-11-18T12:44:00,E3_negative_duration,True
+Case_79,Approve Claim,2026-11-18T13:37:00,User_D,271,2026-11-18T12:44:00,E3_negative_duration,True
 Case_79,Close Claim,2026-11-18T14:18:00,User_A,138,2026-11-18T14:18:00,,False
 Case_80,Register Claim,2026-11-19T10:30:00,User_E,147,2026-11-19T10:30:00,,False
 Case_80,Verify Documents,2026-11-19T11:52:00,User_E,108,2026-11-19T11:52:00,,False
-Case_80,Approve Claim,2026-11-19T13:23:00,User_D,176,2026-11-19T13:23:00,,False
-Case_80,Evaluate Claim,2026-11-19T14:09:00,User_B,210,2026-11-19T14:09:00,,False
+Case_80,Approve Claim,2026-11-19T14:09:00,User_D,176,2026-11-19T13:23:00,E5_activity_order,True
+Case_80,Evaluate Claim,2026-11-19T13:23:00,User_B,210,2026-11-19T14:09:00,E5_activity_order,True
 Case_80,Close Claim,2026-11-19T14:55:00,User_B,199,2026-11-19T14:55:00,,False
 Case_81,Register Claim,2026-11-20T12:12:00,User_B,146,2026-11-20T12:12:00,,False
 Case_81,Verify Documents,2026-11-20T13:16:00,User_C,242,2026-11-20T13:16:00,,False
@@ -428,7 +428,7 @@ Case_86,Register Claim,2026-11-25T12:48:00,User_D,219,2026-11-25T12:48:00,,False
 Case_86,Verify Documents,2026-11-25T13:38:00,User_B,391,2026-11-25T13:38:00,,False
 Case_86,Evaluate Claim,2026-11-25T15:11:00,User_C,252,2026-11-25T15:11:00,,False
 Case_86,Approve Claim,2026-11-25T16:02:00,User_A,245,2026-11-25T16:02:00,,False
-Case_86,Close Claim,2026-11-25T16:53:00,User_A,77,,E1_missing,True
+Case_86,Close Claim,2026-11-25T16:54:00,User_A,77,,E1_missing,True
 Case_87,Register Claim,2026-11-26T09:39:00,User_C,261,2026-11-26T09:39:00,,False
 Case_87,Verify Documents,2026-11-26T10:38:00,User_D,218,2026-11-26T10:38:00,,False
 Case_87,Evaluate Claim,2026-11-26T12:19:00,User_E,276,2026-11-26T12:19:00,,False

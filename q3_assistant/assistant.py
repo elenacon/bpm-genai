@@ -114,8 +114,14 @@ def check_code(code):
             raise ValueError(f"Δεν επιτρέπεται: .{node.attr}")
 
 
+# Modules που φορτώνει εσωτερικά η ίδια η Python, όχι ο κώδικας του LLM: η datetime.strftime() κάνει "import time"
+# και η datetime.strptime() "import _strptime" μέσα από τη C, μέσω του __import__ του namespace. Ένα "import time"
+# γραμμένο στον ίδιο τον κώδικα του LLM το απορρίπτει ακόμα η check_code().
+RUNTIME_MODULES = {"time", "_strptime"}
+
+
 def safe_import(name, *args, **kwargs):
-    if name.split(".")[0] not in ALLOWED_MODULES:
+    if name.split(".")[0] not in ALLOWED_MODULES | RUNTIME_MODULES:
         raise ImportError(f"Δεν επιτρέπεται το module {name}")
     return builtins.__import__(name, *args, **kwargs)
 

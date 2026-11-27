@@ -9,7 +9,8 @@
     1. Το LLM παίρνει την περιγραφή του προβλήματος, ένα προφίλ των δεδομένων και τις 12 πρώτες γραμμές.
     2. Γράφει μια συνάρτηση repair(df) με τον τρόπο που του ζητάμε (στατιστική ή ML).
     3. Ελέγχουμε τον κώδικα και τον εκτελούμε ΕΔΩ σε όλο το log.
-    4. Αν βγάλει σφάλμα, στέλνουμε το σφάλμα στο LLM και ξαναγράφει τον κώδικα (μία φορά).
+    4. Αν βγάλει σφάλμα, στέλνουμε στο LLM το σφάλμα και τη γραμμή του κώδικα όπου έγινε, και ξαναγράφει
+       τον κώδικα (μία φορά). Στο prompt γράφονται και οι εκδόσεις pandas/numpy/scikit-learn της εκτέλεσης.
     5. Αποθηκεύουμε το διορθωμένο log, τον κώδικα, τα tokens και τον χρόνο (results/<log>/llm_runs/).
        Από εκεί τα παίρνουν τα Ερωτήματα 6 (ποιότητα) και 7 (χρόνος και κόστος).
 
@@ -29,8 +30,11 @@ import argparse
 import ast
 import builtins
 import importlib
+import importlib.metadata
 import re
+import sys
 import time
+import traceback
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from datetime import datetime
 from pathlib import Path
@@ -77,16 +81,21 @@ Input df: an insurance-claims event log, one row per event, with columns
 Domain knowledge:
   - The rows of each case are listed in the order the events were recorded. Every case happens within a single
     calendar day.
+  - Every case follows the process order: {order}.
   - Some timestamps are wrong: missing, truncated, earlier than the previous row of the same case (negative
-    duration), or on a wrong day or year. Your function must {task}.
-  - Judge ONLY the Timestamp values and the row order. Do NOT use the activity names to decide that a timestamp
-    is wrong, and do NOT reorder or swap timestamps because activities appear in an unusual order.
+    duration), on a wrong day or year, or swapped between two activities: by their timestamps the two
+    activities come in an order the process does not allow (e.g. Approve Claim before Evaluate Claim), while the
+    values themselves look normal. Your function must {task}.
+  - Fix a swapped pair by exchanging its two timestamps, so that the activities follow the process order, and
+    mark BOTH rows is_corrected=True. Never change the Activity values.
 Output (strict):
   - Exactly the same rows: never add, drop or change CaseID, Activity, User, Cost.
   - Column Timestamp = corrected timestamp as text 'YYYY-MM-DDTHH:MM:SS' for EVERY row.
   - Column is_corrected = True only for rows whose timestamp you changed, else False.
   - Correct timestamps must stay unchanged.
-Allowed libraries: pandas, numpy, datetime, re, math{sklearn}. No files, network or system access.
+Allowed libraries: pandas, numpy, datetime, re, math{sklearn}. Any other import (e.g. time, os, sys) is rejected
+and makes the run fail. No files, network or system access.
+Runtime: {versions}. Write code that works with exactly these versions{version_note}.
 Reply with ONE ```python block containing the imports and the function. No text outside the code.
 {method}"""
 
@@ -103,13 +112,36 @@ wrong timestamp from its valid neighbours and the predicted durations. Use rando
 }
 
 
+def library_versions(solution):
+    """Οι εκδόσεις των βιβλιοθηκών όπου θα τρέξει ο κώδικας (π.χ. στο pandas 3 δεν υπάρχει πια το fillna(method=)).
+    Η έκδοση της scikit-learn διαβάζεται από τα metadata, χωρίς να φορτωθεί η βιβλιοθήκη."""
+    versions = [f"Python {sys.version.split()[0]}", f"pandas {pd.__version__}", f"numpy {np.__version__}"]
+    if solution == "ml":
+        try:
+            versions.append(f"scikit-learn {importlib.metadata.version('scikit-learn')}")
+        except importlib.metadata.PackageNotFoundError:
+            pass
+    note = (" (e.g. in pandas 3 fillna(method=...) no longer exists: use ffill() / bfill())"
+            if int(pd.__version__.split(".")[0]) >= 3 else "")
+    return ", ".join(versions), note
+
+
+def process_order(df):
+    """Η κανονική σειρά των βημάτων = το συχνότερο variant του αρχείου (όπως στο Ερ. 1)."""
+    return " -> ".join(df.groupby("CaseID", sort=False)["Activity"].apply(tuple).value_counts().index[0])
+
+
 def build_prompt(solution, df):
     labels = "q1_error_type" in df
+    versions, version_note = library_versions(solution)
     system = PROMPT.format(
         label_column=(", q1_error_type (str: error found by our rule-based detector, '' if the timestamp is "
-                      "correct; you may trust it)" if labels else ""),
+                      "correct; E5_activity_order marks the two rows of a swapped pair; you may trust it)"
+                      if labels else ""),
+        order=process_order(df),
         task="CORRECT the rows flagged in q1_error_type" if labels else "DETECT and CORRECT them",
         sklearn=", sklearn" if solution == "ml" else "",
+        versions=versions, version_note=version_note,
         method=METHODS[solution])
     ts = df["Timestamp"]
     user = (f"Data profile: {len(df)} rows, {df['CaseID'].nunique()} cases, users {sorted(df['User'].unique())}, "
@@ -165,8 +197,15 @@ def check_code(code):
             raise ValueError(f"Δεν επιτρέπεται: .{node.attr}")
 
 
+# Modules που φορτώνει εσωτερικά η ίδια η Python και ΟΧΙ ο κώδικας του LLM: π.χ. η datetime.strftime() κάνει
+# "import time" και η datetime.strptime() "import _strptime" μέσα από τη C, μέσω του __import__ του namespace.
+# Χωρίς αυτό, κάθε κώδικας με strftime αποτύγχανε (π.χ. B_ml_r2 της 26/11). Ένα "import time" γραμμένο
+# στον ίδιο τον κώδικα του LLM το απορρίπτει ακόμα η check_code().
+RUNTIME_MODULES = {"time", "_strptime"}
+
+
 def safe_import(name, *args, **kwargs):
-    if name.split(".")[0] not in ALLOWED_MODULES:
+    if name.split(".")[0] not in ALLOWED_MODULES | RUNTIME_MODULES:
         raise ImportError(f"Δεν επιτρέπεται το module {name}")
     return builtins.__import__(name, *args, **kwargs)
 
@@ -240,9 +279,20 @@ def llm_repair(client, model, solution, df):
         except Exception as e:
             result["run_seconds"] += time.perf_counter() - t0
             result["error"] = f"{type(e).__name__}: {e}"
-            message += (f"\n\nYour previous code:\n```python\n{result['code']}\n```\nfailed with: {result['error']}\n"
-                        "Return a corrected version (one python block).")
+            message += (f"\n\nYour previous code:\n```python\n{result['code']}\n```\nfailed with: {result['error']}"
+                        f"{error_location(e, result['code'])}\nReturn a corrected version (one python block).")
     return result
+
+
+def error_location(exc, code):
+    """Σε ποια γραμμή του κώδικα του LLM έγινε το σφάλμα, ώστε η 2η προσπάθεια να ξέρει τι να διορθώσει."""
+    frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == "<llm_code>"]
+    if not frames:
+        return ""
+    lines = code.splitlines()
+    n = frames[-1].lineno
+    text = lines[n - 1].strip() if n and 0 < n <= len(lines) else ""
+    return f"\n(at line {n} of your code: {text})" if text else f"\n(at line {n} of your code)"
 
 
 # ----------------------------------------------------------------------------

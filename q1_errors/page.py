@@ -10,7 +10,9 @@ import streamlit as st
 RESULTS = Path(__file__).resolve().parent / "results"
 
 st.title("Ερώτημα 1 — Λάθη στα timestamps")
-st.caption("Εντοπισμός με κανόνες pandas και PM4PY, χωρίς LLM (αρχείο q1_errors/find_errors.py).")
+st.caption("Εντοπισμός με κανόνες pandas και PM4PY, χωρίς LLM (αρχείο q1_errors/find_errors.py). "
+           "E1–E4: λάθη στο ίδιο το timestamp. E5: ανεστραμμένα timestamps, που βάζουν τα βήματα σε σειρά "
+           "που δεν υπάρχει στη διαδικασία (π.χ. Approve πριν από Evaluate).")
 
 log = st.radio("Log", ["original", "synthetic"], horizontal=True,
                format_func={"original": "Αρχικό log", "synthetic": "Συνθετικό log"}.get)
@@ -27,6 +29,10 @@ st.subheader("Σύνοψη ανά τύπο λάθους")
 st.dataframe(summary, hide_index=True)
 st.subheader("Όλα τα λανθασμένα events")
 st.dataframe(errors, hide_index=True)
+if (folder / "activity_checks.csv").exists():
+    st.subheader("Έλεγχοι της στήλης Activity")
+    st.dataframe(pd.read_csv(folder / "activity_checks.csv", encoding="utf-8-sig", keep_default_na=False),
+                 hide_index=True)
 
 c1, c2 = st.columns([1, 1])
 with c1:

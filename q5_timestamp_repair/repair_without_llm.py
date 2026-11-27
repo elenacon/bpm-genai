@@ -49,13 +49,18 @@ def load_log(path):
     df["Cost"] = df["Cost"].astype(int)
     df["row"] = df.index + 2
     df["case_num"] = df["CaseID"].str.replace("Case_", "").astype(int)
-    # step = θέση του event μέσα στο case με τη σειρά των γραμμών του αρχείου (όχι από το όνομα του Activity,
-    # όπως και στο Ερ. 1 που ελέγχει μόνο τα timestamps)
+    # step = θέση του event μέσα στο case με τη σειρά των γραμμών του αρχείου (όχι από το όνομα του Activity).
+    # Τα ανεστραμμένα βήματα (E5) δεν μπαίνουν στην εκπαίδευση, άρα η θέση τους εδώ δεν επηρεάζει τίποτα.
     df["step"] = df.groupby("CaseID").cumcount()
     full = df["Timestamp"].str.match(FULL_FORMAT)
     df["time"] = pd.to_datetime(df["Timestamp"].where(full), format="%Y-%m-%dT%H:%M:%S")
     df["time_naive"] = pd.to_datetime(df["Timestamp"].replace("", None), format="mixed", errors="coerce")
     return df
+
+
+def standard_order(df):
+    """Η κανονική σειρά των βημάτων = το συχνότερο variant του αρχείου (όπως στο Ερ. 1)."""
+    return list(df.groupby("CaseID", sort=False)["Activity"].apply(tuple).value_counts().index[0])
 
 
 def add_q1_labels(df, log_name):
@@ -115,6 +120,16 @@ def repair(d, method="statistical"):
     """d = log με στήλη error_type. method = 'statistical' (Λύση Α) ή 'ml' (Λύση Β)."""
     d = d.copy()
     d["fixed"] = d["time"].where(d["error_type"] == "")       # σωστά -> κρατιούνται, λάθη -> NaT
+
+    # Βήμα 0 — E5 (ανεστραμμένα timestamps): οι ίδιοι χρόνοι ξαναμοιράζονται στα βήματα με την κανονική σειρά.
+    #          Για δύο βήματα είναι απλή ανταλλαγή (π.χ. Approve <-> Evaluate). Ίδιο και στις δύο λύσεις:
+    #          δεν χρειάζεται εκτίμηση διάρκειας, γιατί οι σωστοί χρόνοι υπάρχουν ήδη στο case.
+    #          Μετά από αυτό τα events E5 μετρούν ως σωστοί γείτονες για τα υπόλοιπα λάθη.
+    rank = {a: k for k, a in enumerate(standard_order(d))}
+    for case, rows in d[d["error_type"] == "E5_activity_order"].groupby("CaseID"):
+        in_order = sorted(rows.index, key=lambda i: rank.get(d.at[i, "Activity"], len(rank)))
+        for i, t in zip(in_order, sorted(rows["time"])):
+            d.at[i, "fixed"] = t
 
     # Βήμα 1 — Αναμενόμενη διάρκεια κάθε βήματος (η μόνη διαφορά των δύο λύσεων)
     gaps = clean_gaps(d)

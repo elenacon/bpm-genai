@@ -49,6 +49,6 @@
 |---|---|
 | *Show me all claims handled by User_42 that exceeded $500* | Ο **User_42 δεν υπάρχει** (υπάρχουν User_A έως User_E). Σωστό αποτέλεσμα: **κενός πίνακας**, όχι επινοημένα δεδομένα. |
 | Το ίδιο για υπαρκτό χρήστη (π.χ. User_B) | Διφορούμενο: **κανένα** μεμονωμένο event δεν ξεπερνά τα 500 $ (μέγιστο 500). Αν εννοείται το **συνολικό** κόστος της απαίτησης, το ξεπερνούν **όλες**. Ο User_B συμμετέχει σε 72 απαιτήσεις. |
-| *Which activities have the longest waiting times and what is their percentage over the total?* | Διορθωμένο log, μέση αναμονή: **Evaluate 80.0 λεπτά (26.7%)**, Verify 74.8 (25.0%), Close 72.5 (24.2%), Approve 72.0 (24.1%). Οι διαφορές είναι μικρές: δεν υπάρχει έντονο bottleneck. |
+| *Which activities have the longest waiting times and what is their percentage over the total?* | Διορθωμένο log, μέση αναμονή: **Evaluate 78.8 λεπτά (26.3%)**, Verify 74.8 (25.0%), Approve 73.2 (24.4%), Close 72.5 (24.2%). Οι διαφορές είναι μικρές: δεν υπάρχει έντονο bottleneck. |
 
 *Σημείωση για την αναφορά:* υπάρχει ένα μόνο timestamp ανά event, άρα ο «χρόνος αναμονής» περιλαμβάνει και την επεξεργασία.

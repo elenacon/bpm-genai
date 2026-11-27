@@ -1,17 +1,19 @@
 """
 ΕΡΩΤΗΜΑ 1 — Εντοπισμός και εξήγηση των λαθών στα timestamps.
 Μόνο pandas και PM4PY, ΧΩΡΙΣ LLM (όπως ζητά η εκφώνηση).
-Ελέγχεται ΜΟΝΟ το timestamp: κανένας κανόνας δεν κοιτά το Activity (π.χ. τη σειρά των βημάτων).
+Ελέγχονται τα ίδια τα timestamps (E1–E4) και η σειρά των δραστηριοτήτων που δίνουν (E5):
+αν με βάση τους χρόνους τα βήματα έρχονται σε σειρά που δεν υπάρχει στη διαδικασία, τα timestamps είναι ανεστραμμένα.
 
 Εκτέλεση (από τον κεντρικό φάκελο):
     python q1_errors/find_errors.py
 
 Τρέχει και στα δύο logs (αρχικό και συνθετικό) και γράφει στο q1_errors/results/<log>/:
-    errors.csv        ένα λανθασμένο event ανά γραμμή, με τύπο λάθους και εξήγηση
-    summary.csv       πόσα λάθη ανά τύπο και σε ποια cases
-    variants.csv      variants όπως είναι στο αρχείο και όπως τα "βλέπει" το PM4PY
-    dotted_chart.png  dotted chart με τα λάθη σημειωμένα
-    xes_check.txt     (μόνο στο αρχικό) σύγκριση CSV με XES
+    errors.csv          ένα λανθασμένο event ανά γραμμή, με τύπο λάθους και εξήγηση
+    summary.csv         πόσα λάθη ανά τύπο και σε ποια cases
+    activity_checks.csv έλεγχοι της στήλης Activity (άγνωστα ονόματα, βήματα που λείπουν, διπλά βήματα)
+    variants.csv        variants όπως είναι στο αρχείο και όπως τα "βλέπει" το PM4PY
+    dotted_chart.png    dotted chart με τα λάθη σημειωμένα
+    xes_check.txt       (μόνο στο αρχικό) σύγκριση CSV με XES
 
 Το errors.csv το χρησιμοποιούν μετά τα Ερωτήματα 2, 5 και 6.
 """
@@ -37,6 +39,8 @@ EXPLAIN = {
     "E2_truncated_format": "Λείπουν τα λεπτά (π.χ. '2026-09-13T16'). Διαβάζεται ως 16:00, άρα μπορεί να απέχει έως 59 λεπτά.",
     "E3_negative_duration": "Το timestamp είναι πριν από το προηγούμενο event του case: αρνητική διάρκεια.",
     "E4_extreme_outlier": "Η ημερομηνία διαφέρει από την ημέρα του case (μετατόπιση ημερών ή λάθος έτος).",
+    "E5_activity_order": "Τα timestamps δύο βημάτων είναι ανεστραμμένα: με αυτούς τους χρόνους τα βήματα γίνονται "
+                         "σε σειρά που δεν υπάρχει στη διαδικασία (π.χ. Approve πριν από Evaluate).",
 }
 
 
@@ -61,13 +65,19 @@ def load_log(path):
 # ----------------------------------------------------------------------------
 # 2. Οι κανόνες
 # ----------------------------------------------------------------------------
+def standard_order(df):
+    """Η κανονική σειρά των βημάτων = το συχνότερο variant του αρχείου (βγαίνει από τα δεδομένα, όχι hardcoded)."""
+    return list(df.groupby("CaseID", sort=False)["Activity"].apply(tuple).value_counts().index[0])
+
+
 def find_errors(df):
     """Προσθέτει τις στήλες error_type ('' = σωστό), explanation και detail.
 
-    Κοιτάμε μόνο το timestamp (και τη σειρά των γραμμών στο αρχείο), όχι το Activity.
+    E1–E4 κοιτούν το ίδιο το timestamp (και τη σειρά των γραμμών στο αρχείο).
+    E5 κοιτά τη σειρά των δραστηριοτήτων που προκύπτει από τους (κατά τα άλλα σωστούς) χρόνους.
     Κάθε event παίρνει το πολύ έναν τύπο λάθους. Οι κανόνες τρέχουν με αυτή τη σειρά,
     ώστε ένα λάθος να μη "μολύνει" τον έλεγχο του επόμενου:
-        E1 κενό -> E2 ελλιπής μορφή -> E4 λάθος ημέρα -> E3 αρνητική διάρκεια
+        E1 κενό -> E2 ελλιπής μορφή -> E4 λάθος ημέρα -> E3 αρνητική διάρκεια -> E5 ανεστραμμένα βήματα
     """
     df = df.copy()
     df["error_type"] = ""
@@ -103,8 +113,39 @@ def find_errors(df):
             else:
                 last = i                               # στο λάθος event το last ΔΕΝ αλλάζει
 
+    # E5: ταξινομημένα κατά χρόνο, τα σωστά events του case πρέπει να ακολουθούν την κανονική σειρά.
+    #     Αν δύο διαδοχικά είναι ανάποδα, τα timestamps τους είναι ανεστραμμένα: λάθος και στα δύο.
+    rank = {a: k for k, a in enumerate(standard_order(df))}
+    for case, rows in df[df["error_type"] == ""].groupby("CaseID"):
+        idx = list(rows.sort_values(["time", "row"]).index)
+        for a, b in zip(idx, idx[1:]):
+            act_a, act_b = df.at[a, "Activity"], df.at[b, "Activity"]
+            if act_a in rank and act_b in rank and rank[act_a] > rank[act_b]:
+                minutes = (df.at[b, "time"] - df.at[a, "time"]).total_seconds() / 60
+                for i in (a, b):
+                    df.at[i, "error_type"] = "E5_activity_order"
+                    df.at[i, "detail"] = (f"'{act_a}' {minutes:.0f} λεπτά πριν από το '{act_b}' "
+                                          f"(κανονική σειρά: {act_b} -> {act_a})")
+
     df["explanation"] = df["error_type"].map(EXPLAIN).fillna("")
     return df
+
+
+def activity_checks(df):
+    """Έλεγχοι της στήλης Activity: άγνωστα ονόματα, βήματα που λείπουν, διπλά βήματα στο ίδιο case."""
+    standard = standard_order(df)
+    unknown = df[~df["Activity"].isin(standard)]
+    missing = {case: [a for a in standard if a not in set(g)] for case, g in df.groupby("CaseID")["Activity"]}
+    missing = {case: m for case, m in missing.items() if m}
+    duplicate = df[df.duplicated(["CaseID", "Activity"], keep=False)]
+    rows = [
+        ("Κανονική σειρά (συχνότερο variant)", "", " -> ".join(standard)),
+        ("Άγνωστο όνομα δραστηριότητας", len(unknown), ", ".join(dict.fromkeys(unknown["CaseID"]))),
+        ("Βήμα που λείπει", sum(len(m) for m in missing.values()),
+         ", ".join(f"{c} ({', '.join(m)})" for c, m in missing.items())),
+        ("Διπλό βήμα στο ίδιο case", len(duplicate), ", ".join(dict.fromkeys(duplicate["CaseID"]))),
+    ]
+    return pd.DataFrame(rows, columns=["check", "events", "cases"])
 
 
 # ----------------------------------------------------------------------------
@@ -152,7 +193,7 @@ def dotted_chart(df, title, path):
     bad = d[d["error_type"] != ""]
     bad_hour = bad["time_naive"].dt.hour + bad["time_naive"].dt.minute / 60
     ax.scatter(bad_hour, bad["case_num"], s=170, facecolors="none", edgecolors="#C00000",
-               linewidths=2.2, label="Λάθος timestamp", zorder=4)
+               linewidths=2.2, label="Λάθος timestamp (E2–E5)", zorder=4)
     for x, (_, r) in zip(bad_hour, bad.iterrows()):
         ax.annotate(f"{r['CaseID']} {r['error_type'][:2]}", (x, r["case_num"]), xytext=(7, -3),
                     textcoords="offset points", fontsize=7, fontweight="bold", color="#C00000")
@@ -185,12 +226,16 @@ if __name__ == "__main__":
         summary = errors.groupby("error_type").agg(
             events=("row", "count"), cases=("CaseID", lambda s: ", ".join(dict.fromkeys(s))))
         summary.to_csv(out / "summary.csv", encoding="utf-8-sig")
+        checks = activity_checks(df)
+        checks.to_csv(out / "activity_checks.csv", index=False, encoding="utf-8-sig")
         variants = compare_variants(df)
         variants.to_csv(out / "variants.csv", encoding="utf-8-sig")
         dotted_chart(df, f"Dotted chart — λάθη στα timestamps ({name})", out / "dotted_chart.png")
 
         print(f"\n===== {name}: {len(df)} events, {df['CaseID'].nunique()} cases, {len(errors)} λάθη =====")
         print(summary.to_string())
+        print("\nΈλεγχοι Activity:")
+        print(checks.to_string(index=False))
         print("\nVariants (αρχείο / PM4PY):")
         print(variants.to_string())
         if name == "original":

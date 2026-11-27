@@ -18,7 +18,7 @@ bpm_genai/
 │   ├── make_synthetic_log.py             φτιάχνει το συνθετικό log με γνωστά λάθη
 │   └── synthetic_log.csv, synthetic_truth.csv
 │
-├── q1_errors/                 Ερ. 1  λάθη στα timestamps (pandas + PM4PY, χωρίς LLM)
+├── q1_errors/                 Ερ. 1  λάθη στα timestamps και στη σειρά των βημάτων (pandas + PM4PY, χωρίς LLM)
 │   ├── find_errors.py  page.py  README.md  results/
 ├── q2_petri_nets/             Ερ. 2  Petri nets με α-, heuristic, inductive miner
 │   ├── discover_models.py  page.py  README.md  results/
@@ -32,8 +32,6 @@ bpm_genai/
 │   ├── make_tables.py  page.py  README.md  results/
 ├── q7_time_cost/              Ερ. 7  χρόνος και κόστος
 │   ├── make_tables.py  page.py  README.md  results/
-├── q8_report/                 Ερ. 8  περίγραμμα της αναφοράς
-│   └── README.md
 │
 ├── requirements.txt           βιβλιοθήκες της εφαρμογής (αυτό διαβάζει το Streamlit Cloud)
 ├── requirements-local.txt     + pm4py, matplotlib για τα Ερ. 1–2 στον υπολογιστή σας
@@ -112,12 +110,12 @@ python q7_time_cost/make_tables.py
    ```
    Την πρώτη φορά το git ζητά σύνδεση στον λογαριασμό σας στο GitHub. Για αλλαγές αργότερα (π.χ. τις τελικές εκτελέσεις LLM): `git add .`, `git commit -m "..."`, `git push`.
 
-   **Χωρίς git** (μόνο αν δεν γίνεται αλλιώς): σβήστε πρώτα τους φακέλους `__pycache__` (ξαναφτιάχνονται μόνοι τους). Μετά **Add file → Upload files** και σύρετε **μόνο** τα `app.py`, `README.md`, `requirements.txt`, `requirements-local.txt`, `.gitignore` και τους φακέλους `data` και `q1_errors` έως `q8_report`: περίπου 75 αρχεία, ενώ το «Upload files» δέχεται έως 100 τη φορά. **Όχι** τους φακέλους `.venv` και `.streamlit`. Commit.
+   **Χωρίς git** (μόνο αν δεν γίνεται αλλιώς): σβήστε πρώτα τους φακέλους `__pycache__` (ξαναφτιάχνονται μόνοι τους). Μετά **Add file → Upload files** και σύρετε **μόνο** τα `app.py`, `README.md`, `requirements.txt`, `requirements-local.txt`, `.gitignore` και τους φακέλους `data` και `q1_errors` έως `q7_time_cost`: περίπου 90 αρχεία, και περίπου 25 ακόμα μετά τις εκτελέσεις LLM. Το «Upload files» δέχεται έως 100 τη φορά, άρα ανεβάστε τα σε δύο φορές (π.χ. πρώτα όλα εκτός από τον `q5_timestamp_repair`, μετά αυτόν). **Όχι** τους φακέλους `.venv` και `.streamlit`. Commit.
 3. **Streamlit:** https://share.streamlit.io → **Create app** → *Deploy a public app from GitHub* → Repository `<user>/bpm-genai`, Branch `main`, Main file path `app.py`.
 4. **Advanced settings:** Python 3.12 (όπως το τοπικό `.venv`). Στα **Secrets** επικολλήστε τα keys και τα μοντέλα, όπως στο `.streamlit/secrets.toml.example`: `OPENAI_API_KEY`, `GEMINI_API_KEY`, `MODEL_A_PROVIDER`, `MODEL_A_NAME`, `MODEL_B_PROVIDER`, `MODEL_B_NAME`. Έτσι ο διδάσκων βλέπει από την αρχή τα σωστά μοντέλα. **Deploy**.
 5. **Όριο δαπάνης:** η εφαρμογή είναι δημόσια, άρα όποιος έχει το link καλεί τα LLMs με τα δικά σας keys. Φτιάξτε ξεχωριστά keys μόνο για την εφαρμογή, βάλτε όριο δαπάνης ή ειδοποίηση προϋπολογισμού στον λογαριασμό κάθε εταιρείας, και διαγράψτε τα keys μετά τη βαθμολόγηση.
-6. Αντιγράψτε το link `https://….streamlit.app` στην αρχή αυτού του README και **στο εξώφυλλο της αναφοράς** (βλ. `q8_report/README.md`).
+6. Αντιγράψτε το link `https://….streamlit.app` στην αρχή αυτού του README και στην αναφορά.
 
 Τα API keys μπαίνουν **μόνο** στα Secrets του Streamlit Cloud, ποτέ στο GitHub. Τοπικά: αντιγράψτε το `.streamlit/secrets.toml.example` ως `.streamlit/secrets.toml`, ή γράψτε τα keys στην πλαϊνή στήλη.
 
-Οι εκτελέσεις LLM του Ερ. 5 αποθηκεύονται στο `q5_timestamp_repair/results/<log>/llm_runs/`. Αν τις ανεβάσετε στο GitHub, ο διδάσκων βλέπει τους πίνακες των Ερ. 6–7 χωρίς να ξοδέψει tokens. Για να ξεκινήσετε από την αρχή, σβήστε αυτόν τον φάκελο.
+Οι εκτελέσεις LLM του Ερ. 5 αποθηκεύονται στο `q5_timestamp_repair/results/<log>/llm_runs/`. Αν τις ανεβάσετε στο GitHub, ο διδάσκων βλέπει τους πίνακες των Ερ. 6–7 χωρίς να ξοδέψει tokens. Για να ξεκινήσετε από την αρχή, σβήστε αυτόν τον φάκελο. Οι 11 εκτελέσεις της 26/11, με το παλιό prompt «μόνο timestamps», βρίσκονται στο `q5_timestamp_repair/archive/` και δεν μπαίνουν στους πίνακες.

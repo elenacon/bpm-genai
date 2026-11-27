@@ -17,7 +17,7 @@
 Κάθε αλγόριθμος τρέχει σε δύο εκδοχές του log, για να φανεί πώς επηρεάζουν τα λάθη το μοντέλο:
 
 - **raw:** όπως θα το διάβαζε το PM4PY, με τα λάθη,
-- **repaired:** μετά τη διόρθωση των 15 λαθών timestamp του Ερ. 1 (E1, E2, E3) με το Ερ. 5 (Λύση Α, στατιστική).
+- **repaired:** μετά τη διόρθωση των 29 λαθών timestamp του Ερ. 1 (E1, E2, E3, E5) με το Ερ. 5 (Λύση Α, στατιστική).
 
 **Ορισμοί:**
 
@@ -34,10 +34,10 @@
 | raw | Heuristic | 0.977 | 1.000 | 84% | Ναι | 1 |
 | raw | Inductive | **1.000** | **0.729** | 100% | Ναι | 4 |
 | repaired | α-miner | 1.000 | 1.000 | 100% | Ναι | 0 |
-| repaired | Heuristic | 0.991 | 1.000 | 93% | Ναι | 0 |
+| repaired | Heuristic | 1.000 | 1.000 | 100% | Ναι | 0 |
 | repaired | Inductive | 1.000 | 1.000 | 100% | Ναι | 0 |
 
-Variants: 5 στο raw, 2 στο repaired (όσα έχει και το ίδιο το αρχείο).
+Variants: 5 στο raw, **1** στο repaired. Και τα 100 cases ακολουθούν Register → Verify → Evaluate → Approve → Close.
 
 ## Σχολιασμός
 
@@ -45,12 +45,12 @@ Variants: 5 στο raw, 2 στο repaired (όσα έχει και το ίδιο 
 
 - Υπάρχει trace που ξεκινά από Verify (κενό Register στο Case_77) και trace Register → Evaluate (κενό Verify στο Case_28).
 - Γι' αυτό φτιάχνει επιπλέον places και το δίκτυο βγαίνει **μη sound**: κανένα trace δεν «παίζεται» χωρίς λάθος (0%).
-- Επειδή εμφανίζονται και οι δύο σειρές Evaluate/Approve (λόγω των E3 και των 7 cases με Approve πριν από Evaluate), τα θεωρεί **παράλληλα**. Είναι τυπικό αποτέλεσμα λανθασμένης σειράς events (Dixit κ.ά., 2018).
+- Επειδή εμφανίζονται και οι δύο σειρές Evaluate/Approve (λόγω των E3 και των 7 cases με ανεστραμμένα timestamps, E5), τα θεωρεί **παράλληλα**. Είναι τυπικό αποτέλεσμα λανθασμένης σειράς events (Dixit κ.ά., 2018).
 
 **Heuristic miner: πιο ανθεκτικός.**
 
 - Μετρά συχνότητες και αγνοεί τις σπάνιες σχέσεις. Προσθέτει μόνο ένα silent transition (για παράλειψη του Register) και έχει fitness 0.977.
-- Παρ' όλα αυτά «μαθαίνει» δύο δρόμους προς το Approve, εξαιτίας των E3 και των 7 cases με Approve πριν από Evaluate.
+- Παρ' όλα αυτά «μαθαίνει» δύο δρόμους προς το Approve, εξαιτίας των E3 και των 7 cases με E5.
 
 **Inductive miner: sound, αλλά υπεργενικεύει.**
 
@@ -59,11 +59,12 @@ Variants: 5 στο raw, 2 στο repaired (όσα έχει και το ίδιο 
 
 **Μετά τη διόρθωση των timestamps:**
 
-- Τα κενά (E1) συμπληρώνονται, άρα **χάνονται όλα τα silent transitions** και τα traces που ξεκινούσαν από Verify ή παρέλειπαν βήματα. Τα variants πέφτουν από 5 σε 2.
-- Το α-miner γίνεται **sound** με fitness = precision = 1 (από 0% σε 100% τέλεια traces).
-- Μένουν όμως τα 7 cases όπου το Approve έχει έγκυρο timestamp πριν από το Evaluate. Αυτά δεν είναι λάθος timestamp, άρα δεν διορθώνονται:
-  - **α-miner και Inductive:** δείχνουν **Evaluate ∥ Approve** (παράλληλα μετά το Verify, συγχρονισμός στο Close). Χωράνε όλο το log (fitness 1.0), με κόστος ότι επιτρέπουν και τις δύο σειρές.
-  - **Heuristic:** κρατά τη συχνότερη σειρά Evaluate → Approve και θεωρεί τα 7 cases θόρυβο. Γι' αυτό fitness 0.991 και 93% τέλεια traces (93 = τα cases του κανονικού variant).
-- Άρα τα λάθη στα timestamps εξηγούν τα silent transitions, το μη sound α-miner και την πτώση της precision. Η παραλληλία Evaluate/Approve δεν οφείλεται σε λάθος timestamp, αλλά στη **συμπεριφορά** που καταγράφεται στο log.
+- Τα κενά (E1) συμπληρώνονται, άρα **χάνονται όλα τα silent transitions** και τα traces που ξεκινούσαν από Verify ή παρέλειπαν βήματα.
+- Τα E3 και E5 διορθώνονται, άρα το Approve έρχεται πάντα μετά το Evaluate. Τα variants πέφτουν από 5 σε **1**.
+- Και οι **τρεις** αλγόριθμοι βρίσκουν τότε το **ίδιο** sequential Petri net: Register → Verify → Evaluate → Approve → Close, με 6 places, 5 transitions, fitness = precision = 1 και 100% τέλεια traces.
+- Άρα **όλες** οι διαφορές των τριών μοντέλων στο raw οφείλονται στα λάθη των timestamps:
+  - τα κενά και οι ελλιπείς τιμές δίνουν silent transitions, μη sound α-miner και χαμηλή precision στο Inductive,
+  - οι αρνητικές διάρκειες και τα ανεστραμμένα timestamps δίνουν την ψεύτικη παραλληλία Evaluate ∥ Approve.
+- Χωρίς τον έλεγχο της σειράς (E5) τα 7 cases θα έμεναν. Τότε το α-miner και το Inductive θα έδειχναν Evaluate ∥ Approve, και το Heuristic θα είχε fitness 0.991 με 93% τέλεια traces.
 
-**Συνθετικό log** (έχει και λάθη ημέρας E4): στο raw ο α-miner πέφτει σε fitness **0.757** και ο Heuristic βγαίνει **μη sound** (4 silent transitions). Μετά τη διόρθωση: α-miner και Inductive fitness = precision = 1 με Evaluate ∥ Approve (λόγω των 4 cases με ανταλλαγμένη σειρά, που δεν εντοπίζονται χωρίς έλεγχο του Activity), Heuristic fitness 0.993 με 96% τέλεια traces.
+**Συνθετικό log** (έχει και λάθη ημέρας E4): στο raw ο α-miner πέφτει σε fitness **0.757** και ο Heuristic βγαίνει **μη sound** (4 silent transitions). Μετά τη διόρθωση, και οι τρεις αλγόριθμοι δίνουν το ίδιο sequential μοντέλο με fitness = precision = 1. Οι 4 ανταλλαγές Evaluate ↔ Approve εντοπίζονται πια (E5) και διορθώνονται.
