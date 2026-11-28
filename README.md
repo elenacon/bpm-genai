@@ -2,7 +2,7 @@
 
 Process Mining και Generative AI σε ένα event log ασφαλιστικών απαιτήσεων (100 cases, 500 events).
 
-**Online σύστημα (Ερωτήματα 3, 4, 5):** https://<όνομα-app>.streamlit.app  ← *βάλτε εδώ το link μετά το deploy*
+**Online σύστημα (Ερωτήματα 3, 4, 5):** https://bpm-genai.streamlit.app
 
 ---
 
