@@ -348,9 +348,12 @@ if __name__ == "__main__":
     ap.add_argument("--provider-b", choices=list(PROVIDERS), default="gemini")
     ap.add_argument("--model-b", default=MODELS["B"])
     ap.add_argument("--base-url", default="", help="μόνο για --provider-x other, π.χ. https://api.groq.com/openai/v1")
+    ap.add_argument("--slots", default="AB", help="ποια μοντέλα τρέχουν, π.χ. B (για να συμπληρωθούν εκτελέσεις)")
+    ap.add_argument("--rep-from", type=int, default=1, help="από ποια επανάληψη ξεκινά η αρίθμηση, π.χ. 3")
     a = ap.parse_args()
 
-    setup = {"A": (a.provider_a, a.model_a), "B": (a.provider_b, a.model_b)}
+    setup = {slot: v for slot, v in {"A": (a.provider_a, a.model_a), "B": (a.provider_b, a.model_b)}.items()
+             if slot in a.slots.upper()}
     clients, providers = {}, {}
     for slot, (provider, model) in setup.items():
         name, base_url, env = PROVIDERS[provider]
@@ -358,7 +361,7 @@ if __name__ == "__main__":
         providers[slot] = name
     models = {slot: model for slot, (provider, model) in setup.items()}
     df = load_input(a.dataset, a.labels)
-    for rep in range(1, a.reps + 1):
+    for rep in range(a.rep_from, a.rep_from + a.reps):
         for slot, model in models.items():
             for solution in SOLUTIONS:
                 print(f"Μοντέλο {slot} ({model}) · {SOLUTIONS[solution]} · επανάληψη {rep} ...", flush=True)

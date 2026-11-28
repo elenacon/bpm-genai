@@ -1,0 +1,13 @@
+﻿run_id,created,dataset,model_slot,provider,model,solution,repetition,with_labels,success,attempts,tokens_in,tokens_out,llm_seconds,run_seconds,total_seconds,tokens_total,cost_usd
+20261127_202619_540_A_statistical_r1,2026-11-27 20:26:19,synthetic,A,OpenAI,gpt-4o-mini-2024-07-18,statistical,1,False,True,2,2434,1047,16.474,0.15,16.624,3481,0.0009933
+20261127_202639_623_A_ml_r1,2026-11-27 20:26:39,synthetic,A,OpenAI,gpt-4o-mini-2024-07-18,ml,1,False,False,2,2658,1508,19.844,0.144,19.988,4166,0.0013035
+20261127_203022_827_B_statistical_r1,2026-11-27 20:30:22,synthetic,B,Google (Gemini),gemini-3.8-flash,statistical,1,False,True,1,1098,28978,223.099,0.079,223.178,30076,0.109491
+20261127_203349_478_B_ml_r1,2026-11-27 20:33:49,synthetic,B,Google (Gemini),gemini-3.8-flash,ml,1,False,True,1,1138,29030,205.965,0.649,206.614,30168,0.109716
+20261127_203357_586_A_statistical_r2,2026-11-27 20:33:57,synthetic,A,OpenAI,gpt-4o-mini-2024-07-18,statistical,2,False,True,1,930,564,7.939,0.145,8.084,1494,0.00047789999999999996
+20261127_203405_734_A_ml_r2,2026-11-27 20:34:05,synthetic,A,OpenAI,gpt-4o-mini-2024-07-18,ml,2,False,True,1,969,689,7.704,0.408,8.112,1658,0.00055875
+20261127_203810_729_B_statistical_r2,2026-11-27 20:38:10,synthetic,B,Google (Gemini),gemini-3.8-flash,statistical,2,False,True,1,1098,32593,244.917,0.041,244.958,33691,0.12304725
+20261127_204125_786_B_ml_r2,2026-11-27 20:41:25,synthetic,B,Google (Gemini),gemini-3.8-flash,ml,2,False,True,1,1138,26266,194.507,0.527,195.034,27404,0.099351
+20261127_204134_892_A_statistical_r3,2026-11-27 20:41:34,synthetic,A,OpenAI,gpt-4o-mini-2024-07-18,statistical,3,False,True,1,930,628,8.823,0.215,9.038,1558,0.0005162999999999999
+20261127_204146_556_A_ml_r3,2026-11-27 20:41:46,synthetic,A,OpenAI,gpt-4o-mini-2024-07-18,ml,3,False,True,1,969,657,11.316,0.3,11.616000000000001,1626,0.00053955
+20261128_170648_759_B_statistical_r3,2026-11-28 17:06:48,synthetic,B,Google (Gemini),gemini-3.8-flash,statistical,3,False,True,1,1098,33525,264.474,0.084,264.558,34623,0.12654225
+20261128_170723_257_B_ml_r3,2026-11-28 17:07:23,synthetic,B,Google (Gemini),gemini-3.8-flash,ml,3,False,True,1,1138,3946,31.282,3.171,34.453,5084,0.015651

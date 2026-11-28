@@ -80,7 +80,7 @@
   ```
   python q5_timestamp_repair/repair_with_llm.py --dataset synthetic --reps 3
   ```
-  Τα keys διαβάζονται από τις μεταβλητές `OPENAI_API_KEY` και `GEMINI_API_KEY`. Για άλλο Μοντέλο B: `--provider-b anthropic --model-b claude-haiku-5-5` (με `ANTHROPIC_API_KEY`).
+  Για να συμπληρώσετε εκτελέσεις που λείπουν χωρίς να ξανατρέξουν όλες: π.χ. `--slots B --rep-from 3 --reps 1` τρέχει μόνο το Μοντέλο B, επανάληψη 3. Τα keys διαβάζονται από τις μεταβλητές `OPENAI_API_KEY` και `GEMINI_API_KEY`. Για άλλο Μοντέλο B: `--provider-b anthropic --model-b claude-haiku-5-5` (με `ANTHROPIC_API_KEY`).
 - **Οι λύσεις χωρίς LLM:** `python q5_timestamp_repair/repair_without_llm.py` (χρειάζεται πρώτα το Ερ. 1).
 
 ## Αποτελέσματα χωρίς LLM (σημείο αναφοράς)

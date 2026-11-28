@@ -53,7 +53,7 @@ def home():
 # ----------------------------------------------------------------------------
 pages = {
     "": [st.Page(home, title="Αρχική", default=True)],
-    "Process mining (χωρίς LLM)": [
+    "Process mining ": [
         st.Page("q1_errors/page.py", title="Ερ. 1 — Λάθη στα timestamps", url_path="q1"),
         st.Page("q2_petri_nets/page.py", title="Ερ. 2 — Petri nets", url_path="q2"),
     ],
