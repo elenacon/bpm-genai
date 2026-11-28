@@ -1,14 +1,10 @@
 """
-ΕΡΩΤΗΜΑ 5 (χωρίς LLM) — Οι δύο τρόποι διόρθωσης, υλοποιημένοι από εμάς.
+Ερώτημα 5 χωρίς LLM: οι δύο τρόποι διόρθωσης, γραμμένοι από εμάς, για σύγκριση με τα LLMs.
 
-    Λύση Α — Στατιστική ("statistical"): διάμεσος διάρκειας κάθε βήματος + παρεμβολή
-    Λύση Β — Machine Learning ("ml"):    Random Forest που προβλέπει τη διάρκεια + η ίδια παρεμβολή
+    Λύση Α (statistical): διάμεσος διάρκειας κάθε βήματος + παρεμβολή
+    Λύση Β (ml):          Random Forest που προβλέπει τη διάρκεια + η ίδια παρεμβολή
 
-Χρησιμεύουν ως ΣΗΜΕΙΟ ΑΝΑΦΟΡΑΣ: δείχνουν τι πρέπει να πετύχουν τα LLMs (σελίδα Ερ. 5)
-και μπαίνουν ως επιπλέον γραμμή στους πίνακες των Ερωτημάτων 6 και 7.
-
-Ποια events είναι λάθος το παίρνουμε από το Ερώτημα 1 (q1_errors/results/<log>/errors.csv),
-άρα πρώτα τρέχει το:  python q1_errors/find_errors.py
+Τα λάθη τα παίρνει από το Ερ. 1 (q1_errors/results/<log>/errors.csv), οπότε πρώτα τρέχει το find_errors.py.
 
 Εκτέλεση (από τον κεντρικό φάκελο):
     python q5_timestamp_repair/repair_without_llm.py
@@ -27,8 +23,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-# Φορτώνεται εδώ, ΠΡΙΝ από τη χρονομέτρηση: η πρώτη φόρτωση της scikit-learn κρατά ~5 s, δεν είναι μέρος
-# της Λύσης Β, και αλλιώς θα μετρούσε μόνο στο log που τρέχει πρώτο (times.csv, Ερ. 7)
 from sklearn.ensemble import RandomForestRegressor
 
 warnings.filterwarnings("ignore")
@@ -49,8 +43,7 @@ def load_log(path):
     df["Cost"] = df["Cost"].astype(int)
     df["row"] = df.index + 2
     df["case_num"] = df["CaseID"].str.replace("Case_", "").astype(int)
-    # step = θέση του event μέσα στο case με τη σειρά των γραμμών του αρχείου (όχι από το όνομα του Activity).
-    # Τα ανεστραμμένα βήματα (E5) δεν μπαίνουν στην εκπαίδευση, άρα η θέση τους εδώ δεν επηρεάζει τίποτα.
+    # θέση του event μέσα στο case (με τη σειρά του αρχείου)
     df["step"] = df.groupby("CaseID").cumcount()
     full = df["Timestamp"].str.match(FULL_FORMAT)
     df["time"] = pd.to_datetime(df["Timestamp"].where(full), format="%Y-%m-%dT%H:%M:%S")
@@ -78,8 +71,7 @@ def add_q1_labels(df, log_name):
 # 2. Αναμενόμενη διάρκεια κάθε βήματος: Λύση Α (διάμεσος) ή Λύση Β (Random Forest)
 # ----------------------------------------------------------------------------
 def clean_gaps(d):
-    """Διάρκειες (λεπτά) μεταξύ ΔΙΑΔΟΧΙΚΩΝ βημάτων, όπου και τα δύο events είναι σωστά.
-    Μόνο από αυτές "μαθαίνουν" και οι δύο λύσεις."""
+    """Διάρκειες (λεπτά) μεταξύ διαδοχικών βημάτων, όταν και τα δύο events είναι σωστά."""
     s = d.sort_values(["case_num", "step"])
     both_ok = (s["error_type"] == "") & (s.groupby("CaseID")["error_type"].shift(1) == "")
     next_step = s.groupby("CaseID")["step"].diff() == 1
@@ -106,7 +98,7 @@ def forest_gaps(d, gaps):
     X = pd.get_dummies(f.loc[d.index], columns=["activity", "user", "prev_user"], dtype=float)
 
     model = RandomForestRegressor(n_estimators=300, min_samples_leaf=3, random_state=42)
-    model.fit(X.loc[gaps.index], gaps.values)               # εκπαίδευση ΜΟΝΟ στα σωστά events
+    model.fit(X.loc[gaps.index], gaps.values)               # εκπαίδευση μόνο στα σωστά
     expected = pd.Series(model.predict(X), index=d.index)
     expected[d["step"] == 0] = np.nan                       # το 1ο event του case δεν έχει προηγούμενο
     importance = {c: round(float(v), 3) for c, v in zip(X.columns, model.feature_importances_)}
@@ -121,23 +113,19 @@ def repair(d, method="statistical"):
     d = d.copy()
     d["fixed"] = d["time"].where(d["error_type"] == "")       # σωστά -> κρατιούνται, λάθη -> NaT
 
-    # Βήμα 0 — E5 (ανεστραμμένα timestamps): οι ίδιοι χρόνοι ξαναμοιράζονται στα βήματα με την κανονική σειρά.
-    #          Για δύο βήματα είναι απλή ανταλλαγή (π.χ. Approve <-> Evaluate). Ίδιο και στις δύο λύσεις:
-    #          δεν χρειάζεται εκτίμηση διάρκειας, γιατί οι σωστοί χρόνοι υπάρχουν ήδη στο case.
-    #          Μετά από αυτό τα events E5 μετρούν ως σωστοί γείτονες για τα υπόλοιπα λάθη.
+    # Βήμα 0: E5, ανταλλαγή των χρόνων ώστε τα βήματα να έχουν την κανονική σειρά (ίδιο και στις δύο λύσεις)
     rank = {a: k for k, a in enumerate(standard_order(d))}
     for case, rows in d[d["error_type"] == "E5_activity_order"].groupby("CaseID"):
         in_order = sorted(rows.index, key=lambda i: rank.get(d.at[i, "Activity"], len(rank)))
         for i, t in zip(in_order, sorted(rows["time"])):
             d.at[i, "fixed"] = t
 
-    # Βήμα 1 — Αναμενόμενη διάρκεια κάθε βήματος (η μόνη διαφορά των δύο λύσεων)
+    # Βήμα 1: αναμενόμενη διάρκεια κάθε βήματος (εδώ διαφέρουν οι δύο λύσεις)
     gaps = clean_gaps(d)
     expected, importance = (median_gaps if method == "statistical" else forest_gaps)(d, gaps)
 
-    # Βήμα 2 — Κάθε λάθος εκτιμάται από τους σωστούς γείτονες του ίδιου case:
-    #          t = t_πριν + (t_μετά - t_πριν) * S_in / (S_in + S_out)
-    #          S_in = αναμενόμενη διάρκεια ως το event, S_out = από το event ως τον επόμενο σωστό γείτονα
+    # Βήμα 2: παρεμβολή ανάμεσα στους σωστούς γείτονες του case
+    # t = t_prev + (t_next - t_prev) * S_in / (S_in + S_out)
     for case, rows in d.groupby("CaseID"):
         idx = list(rows.sort_values("step").index)
         for k, i in enumerate(idx):
@@ -157,7 +145,7 @@ def repair(d, method="statistical"):
                 t = d.at[p, "fixed"] + pd.Timedelta(minutes=s_in)
             else:
                 t = d.at[n, "fixed"] - pd.Timedelta(minutes=s_out)
-            if d.at[i, "error_type"] == "E2_truncated_format":     # ξέρουμε την ώρα: μένουμε μέσα σε αυτήν
+            if d.at[i, "error_type"] == "E2_truncated_format":     # η ώρα είναι γνωστή
                 hour = d.at[i, "time_naive"].floor("h")
                 t = min(max(t, hour), hour + pd.Timedelta(minutes=59))
             d.at[i, "fixed"] = t.round("min")

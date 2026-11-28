@@ -1,8 +1,6 @@
 """
-ΕΡΩΤΗΜΑ 1 — Εντοπισμός και εξήγηση των λαθών στα timestamps.
-Μόνο pandas και PM4PY, ΧΩΡΙΣ LLM (όπως ζητά η εκφώνηση).
-Ελέγχονται τα ίδια τα timestamps (E1–E4) και η σειρά των δραστηριοτήτων που δίνουν (E5):
-αν με βάση τους χρόνους τα βήματα έρχονται σε σειρά που δεν υπάρχει στη διαδικασία, τα timestamps είναι ανεστραμμένα.
+Ερώτημα 1: εντοπισμός των λαθών στα timestamps με pandas και PM4PY (χωρίς LLM).
+E1-E4: λάθη στο ίδιο το timestamp. E5: τα βήματα έχουν λάθος σειρά με βάση τους χρόνους.
 
 Εκτέλεση (από τον κεντρικό φάκελο):
     python q1_errors/find_errors.py
@@ -48,7 +46,7 @@ EXPLAIN = {
 # 1. Φόρτωση
 # ----------------------------------------------------------------------------
 def load_log(path):
-    """Διαβάζει το CSV ΩΣ ΚΕΙΜΕΝΟ, ώστε το pandas να μη "διορθώσει" σιωπηλά κανένα λάθος."""
+    """Διαβάζει το CSV ως κείμενο, για να μην αλλάξει το pandas κάποια τιμή."""
     df = pd.read_csv(path, dtype=str, keep_default_na=False)
     df["Timestamp"] = df["Timestamp"].str.strip()
     df["Cost"] = df["Cost"].astype(int)
@@ -66,19 +64,13 @@ def load_log(path):
 # 2. Οι κανόνες
 # ----------------------------------------------------------------------------
 def standard_order(df):
-    """Η κανονική σειρά των βημάτων = το συχνότερο variant του αρχείου (βγαίνει από τα δεδομένα, όχι hardcoded)."""
+    """Κανονική σειρά = το συχνότερο variant."""
     return list(df.groupby("CaseID", sort=False)["Activity"].apply(tuple).value_counts().index[0])
 
 
 def find_errors(df):
     """Προσθέτει τις στήλες error_type ('' = σωστό), explanation και detail.
-
-    E1–E4 κοιτούν το ίδιο το timestamp (και τη σειρά των γραμμών στο αρχείο).
-    E5 κοιτά τη σειρά των δραστηριοτήτων που προκύπτει από τους (κατά τα άλλα σωστούς) χρόνους.
-    Κάθε event παίρνει το πολύ έναν τύπο λάθους. Οι κανόνες τρέχουν με αυτή τη σειρά,
-    ώστε ένα λάθος να μη "μολύνει" τον έλεγχο του επόμενου:
-        E1 κενό -> E2 ελλιπής μορφή -> E4 λάθος ημέρα -> E3 αρνητική διάρκεια -> E5 ανεστραμμένα βήματα
-    """
+    Σειρά κανόνων: E1, E2, E4, E3, E5. Κάθε event παίρνει το πολύ ένα λάθος."""
     df = df.copy()
     df["error_type"] = ""
     df["detail"] = ""
@@ -91,7 +83,7 @@ def find_errors(df):
     df.loc[e2, "error_type"] = "E2_truncated_format"
     df.loc[e2, "detail"] = "διαβάζεται ως " + df.loc[e2, "time_naive"].dt.strftime("%H:%M")
 
-    # E4: η "ημέρα του case" είναι η συχνότερη ημερομηνία του. Όποιο event πέφτει αλλού είναι λάθος.
+    # E4: event σε άλλη ημέρα από τη συχνότερη ημέρα του case
     ok = df["error_type"] == ""
     day = df["time"].dt.normalize()
     case_day = df["CaseID"].map(day[ok].groupby(df.loc[ok, "CaseID"]).agg(lambda s: s.mode().iloc[0]))
@@ -102,7 +94,7 @@ def find_errors(df):
 
     # E3: με τη σειρά του αρχείου, ο χρόνος δεν πρέπει να πηγαίνει πίσω
     for case, rows in df.groupby("CaseID"):
-        last = None                                    # το τελευταίο ΣΩΣΤΟ event του case
+        last = None                                    # τελευταίο σωστό event
         for i in rows.index:
             if df.at[i, "error_type"]:
                 continue
@@ -111,10 +103,9 @@ def find_errors(df):
                 df.at[i, "error_type"] = "E3_negative_duration"
                 df.at[i, "detail"] = f"{minutes:.0f} λεπτά πριν από το '{df.at[last, 'Activity']}'"
             else:
-                last = i                               # στο λάθος event το last ΔΕΝ αλλάζει
+                last = i
 
-    # E5: ταξινομημένα κατά χρόνο, τα σωστά events του case πρέπει να ακολουθούν την κανονική σειρά.
-    #     Αν δύο διαδοχικά είναι ανάποδα, τα timestamps τους είναι ανεστραμμένα: λάθος και στα δύο.
+    # E5: δύο διαδοχικά events (κατά χρόνο) σε αντίθετη σειρά από την κανονική -> λάθος και τα δύο
     rank = {a: k for k, a in enumerate(standard_order(df))}
     for case, rows in df[df["error_type"] == ""].groupby("CaseID"):
         idx = list(rows.sort_values(["time", "row"]).index)
@@ -176,7 +167,7 @@ def compare_with_xes(df):
 # ----------------------------------------------------------------------------
 # 4. Dotted chart
 # ----------------------------------------------------------------------------
-# Χρώματα με ΔΙΑΦΟΡΕΤΙΚΗ φωτεινότητα + διαφορετικό σχήμα, ώστε να ξεχωρίζουν και χωρίς χρώμα
+# χρώμα και σχήμα για κάθε δραστηριότητα
 STYLE = {"Register Claim": ("#000000", "o"), "Verify Documents": ("#0072B2", "s"),
          "Evaluate Claim": ("#D55E00", "^"), "Approve Claim": ("#56B4E9", "D"), "Close Claim": ("#F0E442", "P")}
 

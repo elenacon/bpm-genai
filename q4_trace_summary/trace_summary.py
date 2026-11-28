@@ -1,12 +1,9 @@
 """
-ΕΡΩΤΗΜΑ 4 — Περίληψη ενός trace (case) με στοιχεία enhancement.
+Ερώτημα 4: περίληψη ενός trace (case) με στοιχεία enhancement.
 
-Πώς δουλεύει ("πρώτα τα στοιχεία, μετά το κείμενο"):
-    1. trace_facts():    υπολογίζουμε ΜΕ PANDAS όλα τα στοιχεία του case: ποιος έκανε τι, πόσο κράτησε
-                         κάθε βήμα σε σύγκριση με το τυπικό, bottleneck, κόστος, ποια timestamps ήταν λάθος.
-    2. summarize_case(): το LLM παίρνει ΜΟΝΟ αυτά τα στοιχεία (JSON) και γράφει την περίληψη.
-    3. check_numbers():  έλεγχος hallucination: κάθε αριθμός της περίληψης πρέπει να υπάρχει στα στοιχεία.
-Enhancement = εμπλουτισμός του trace με χρόνους, κόστος, bottlenecks και ανθρώπους (van der Aalst, 2016).
+    1. trace_facts():    τα στοιχεία του case με pandas (χρήστες, διάρκειες, bottleneck, κόστος).
+    2. summarize_case(): το LLM παίρνει μόνο αυτά τα στοιχεία (JSON) και γράφει την περίληψη.
+    3. check_numbers():  ελέγχει ότι οι αριθμοί της περίληψης υπάρχουν στα στοιχεία.
 
 Η σελίδα της εφαρμογής είναι το page.py. Δοκιμή από το terminal (χρειάζεται OPENAI_API_KEY):
     python q4_trace_summary/trace_summary.py Case_60
@@ -119,7 +116,7 @@ def ask_llm(client, model, system, user):
 
 
 def check_numbers(text, facts):
-    """Έλεγχος hallucination: ποιοι αριθμοί της περίληψης ΔΕΝ υπάρχουν στα στοιχεία."""
+    """Ποιοι αριθμοί της περίληψης δεν υπάρχουν στα στοιχεία."""
     allowed = {float(x) for x in re.findall(r"\d+(?:\.\d+)?", json.dumps(facts))}
     allowed |= {round(a / 60, 1) for a in list(allowed)}          # λεπτά που γράφτηκαν ως ώρες (π.χ. 90 -> 1.5)
     allowed |= set(range(11))                                     # μικροί αριθμοί ("stage 3", "one")

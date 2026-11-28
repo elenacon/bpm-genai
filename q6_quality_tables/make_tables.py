@@ -1,17 +1,9 @@
 """
-ΕΡΩΤΗΜΑ 6 — Πίνακες 2×2 με την ποιότητα της διόρθωσης των timestamps.
+Ερώτημα 6: πίνακες 2x2 (Μοντέλο A/B x Λύση Α/Β) με την ποιότητα της διόρθωσης, ένας για κάθε μετρική.
+Κάθε κελί: μέσος όρος (± τυπική απόκλιση) των εκτελέσεων του Ερ. 5. Υπολογίζονται και οι λύσεις χωρίς LLM.
 
-Για ΚΑΘΕ μετρική ένας πίνακας:        Μοντέλο A     Μοντέλο B
-                       Λύση Α (Στατ.)    ...           ...
-                       Λύση Β (ML)       ...           ...
-Κάθε κελί = μέσος όρος (± τυπική απόκλιση) των εκτελέσεων του Ερ. 5 για αυτόν τον συνδυασμό.
-Ως σημείο αναφοράς υπολογίζονται και οι δύο λύσεις χωρίς LLM.
-
-Τα δεδομένα έρχονται από το Ερ. 5 (q5_timestamp_repair/results/<log>/llm_runs/).
-Τι θεωρείται "σωστό":
-    συνθετικό log -> data/synthetic_truth.csv (η πραγματική σωστή τιμή, "gold standard")
-    αρχικό log    -> τα λάθη του Ερ. 1 ("silver standard"). Εδώ ΔΕΝ υπάρχει Accuracy / Correctness / MAE,
-                     γιατί δεν ξέρουμε τη σωστή τιμή. Γι' αυτό προτείνεται το συνθετικό.
+Σωστές τιμές: στο συνθετικό log το data/synthetic_truth.csv, στο αρχικό τα λάθη του Ερ. 1
+(εκεί δεν υπάρχουν Accuracy, Correctness, MAE, γιατί δεν ξέρουμε τη σωστή τιμή).
 
 Εκτέλεση (από τον κεντρικό φάκελο):
     python q6_quality_tables/make_tables.py                       (συνθετικό, χωρίς ετικέτες)
@@ -57,8 +49,7 @@ def load_reference(dataset):
     base = pd.read_csv(LOGS[dataset], dtype=str, keep_default_na=False)
     base["Cost"] = base["Cost"].astype(int)
     base["time"] = pd.to_datetime(base["Timestamp"], format="%Y-%m-%dT%H:%M:%S", errors="coerce")
-    # orig_time = η αρχική τιμή ΟΠΩΣ ΓΡΑΦΤΗΚΕ ('2026-09-13T16' -> 16:00, κενό -> NaT): με αυτήν κρίνουμε αν μια λύση
-    # άλλαξε κάτι, ώστε μια τιμή που έμεινε ίδια να μη μετρά ως διόρθωση
+    # η αρχική τιμή όπως γράφτηκε ('...T16' -> 16:00), για να δούμε αν η λύση την άλλαξε
     base["orig_time"] = pd.to_datetime(base["Timestamp"].replace("", None), format="mixed", errors="coerce")
     if dataset == "synthetic":
         truth = pd.read_csv(ROOT / "data" / "synthetic_truth.csv", keep_default_na=False)
@@ -98,16 +89,14 @@ def evaluate(fixed, base, tolerance=15):
     present = m["_merge"] == "both"
     n = len(m)
 
-    # Ποια events "άλλαξε" η λύση: όσα έχουν άλλο χρόνο από την αρχική τιμή όπως γράφτηκε, ή όσα δηλώνει
-    # is_corrected (π.χ. ένα E2 '...T16' που εκτιμήθηκε ακριβώς στις 16:00:00 είναι διόρθωση, αν και ίδια τιμή)
+    # άλλαξε = άλλος χρόνος από τον αρχικό, ή is_corrected = True
     same_value = (m["new_time"] == m["orig_time"]) | (m["new_time"].isna() & m["orig_time"].isna())
     changed = present & ~same_value
     if "is_corrected" in m:
         changed |= present & m["is_corrected"].astype(str).str.lower().isin(["true", "1"])
 
-    # Hallucination: γραμμές που χάθηκαν ή προστέθηκαν, αλλαγμένα User/Cost, και ΜΟΝΟ στα events που άλλαξε
-    # η λύση: χρόνος που δεν διαβάζεται ή που πέφτει σε άλλη ημέρα από την ημέρα του case.
-    # Ένα λάθος που απλώς έμεινε όπως ήταν (π.χ. κενό) δεν είναι hallucination: μετρά στο Recall.
+    # hallucination: γραμμές που χάθηκαν/προστέθηκαν, αλλαγμένα User/Cost, ή αλλαγμένος χρόνος
+    # που δεν διαβάζεται ή πέφτει σε άλλη ημέρα
     dropped = int((~present).sum())
     added = len(fixed) - len(new) + int((~new.set_index(KEY).index.isin(base.set_index(KEY).index)).sum())
     user_new = m["User_new"].astype(str) if "User_new" in m else m["User"]

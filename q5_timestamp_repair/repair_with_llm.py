@@ -1,24 +1,18 @@
 """
-ΕΡΩΤΗΜΑ 5 — Διόρθωση των timestamps από 2 LLMs, με 2 τρόπους το καθένα (4 συνδυασμοί):
+Ερώτημα 5: διόρθωση των timestamps με 2 LLMs, με 2 τρόπους το καθένα (4 συνδυασμοί).
+Μοντέλο A / B  x  Λύση Α (στατιστική) / Λύση Β (ML)
 
-                        Μοντέλο A (OpenAI)    Μοντέλο B (Google Gemini)
-    Λύση Α — Στατιστική      συνδυασμός 1          συνδυασμός 2
-    Λύση Β — ML              συνδυασμός 3          συνδυασμός 4
-
-Πώς δουλεύει:
+Βήματα:
     1. Το LLM παίρνει την περιγραφή του προβλήματος, ένα προφίλ των δεδομένων και τις 12 πρώτες γραμμές.
     2. Γράφει μια συνάρτηση repair(df) με τον τρόπο που του ζητάμε (στατιστική ή ML).
-    3. Ελέγχουμε τον κώδικα και τον εκτελούμε ΕΔΩ σε όλο το log.
-    4. Αν βγάλει σφάλμα, στέλνουμε στο LLM το σφάλμα και τη γραμμή του κώδικα όπου έγινε, και ξαναγράφει
-       τον κώδικα (μία φορά). Στο prompt γράφονται και οι εκδόσεις pandas/numpy/scikit-learn της εκτέλεσης.
-    5. Αποθηκεύουμε το διορθωμένο log, τον κώδικα, τα tokens και τον χρόνο (results/<log>/llm_runs/).
-       Από εκεί τα παίρνουν τα Ερωτήματα 6 (ποιότητα) και 7 (χρόνος και κόστος).
+    3. Ελέγχουμε τον κώδικα και τον τρέχουμε σε όλο το log.
+    4. Αν βγάλει σφάλμα, του στέλνουμε το σφάλμα και ξαναγράφει τον κώδικα (μία φορά).
+    5. Αποθηκεύουμε το διορθωμένο log, τον κώδικα, τα tokens και τον χρόνο (results/<log>/llm_runs/),
+       για τα Ερ. 6 και 7.
 
-Γιατί κώδικας και όχι "δώσε μου τα σωστά timestamps": 500 γραμμές × 4 συνδυασμοί θα κόστιζαν πολλά tokens,
-το LLM θα "επινοούσε" τιμές, και ο κώδικας ελέγχεται και φαίνεται στην αναφορά.
+Ζητάμε κώδικα και όχι κατευθείαν τα timestamps, γιατί έτσι ο κώδικας ελέγχεται και τα tokens είναι λιγότερα.
 
-Με την επιλογή "ετικέτες" το LLM παίρνει και τη στήλη q1_error_type με τα λάθη του Ερ. 1,
-άρα κάνει μόνο τη διόρθωση. Χωρίς αυτήν, πρέπει να βρει ΚΑΙ να διορθώσει τα λάθη μόνο του.
+Με την επιλογή "ετικέτες" το LLM παίρνει και τη στήλη q1_error_type (τα λάθη του Ερ. 1) και κάνει μόνο τη διόρθωση.
 
 Η σελίδα της εφαρμογής είναι το page.py. Από το terminal (το key κάθε εταιρείας σε μεταβλητή περιβάλλοντος:
 OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY ή OTHER_API_KEY):
@@ -113,8 +107,7 @@ wrong timestamp from its valid neighbours and the predicted durations. Use rando
 
 
 def library_versions(solution):
-    """Οι εκδόσεις των βιβλιοθηκών όπου θα τρέξει ο κώδικας (π.χ. στο pandas 3 δεν υπάρχει πια το fillna(method=)).
-    Η έκδοση της scikit-learn διαβάζεται από τα metadata, χωρίς να φορτωθεί η βιβλιοθήκη."""
+    """Εκδόσεις των βιβλιοθηκών, για να γράψει το LLM κώδικα που τρέχει σε αυτές."""
     versions = [f"Python {sys.version.split()[0]}", f"pandas {pd.__version__}", f"numpy {np.__version__}"]
     if solution == "ml":
         try:
@@ -153,19 +146,19 @@ def build_prompt(solution, df):
 
 
 # ----------------------------------------------------------------------------
-# 3. Κλήση LLM και ασφαλής(-τερη) εκτέλεση του κώδικα
+# 3. Κλήση LLM και εκτέλεση του κώδικα
 # ----------------------------------------------------------------------------
 def ask_llm(client, model, system, user):
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     t0 = time.perf_counter()
     try:
         r = client.chat.completions.create(model=model, messages=messages, temperature=0)
-    except Exception as e:                 # π.χ. τα νεότερα Claude δεν δέχονται temperature=0
+    except Exception as e:                 # κάποια μοντέλα δεν δέχονται temperature=0
         if "temperature" not in str(e).lower():
             raise
         r = client.chat.completions.create(model=model, messages=messages)
     u = r.usage
-    # tokens_out = ό,τι χρεώνεται ως output, μαζί με τα "thinking" tokens όπου υπάρχουν (π.χ. Gemini)
+    # μαζί με τα thinking tokens (Gemini)
     tokens_out = u.total_tokens - u.prompt_tokens if getattr(u, "total_tokens", None) else u.completion_tokens
     return {"text": r.choices[0].message.content or "", "tokens_in": u.prompt_tokens,
             "tokens_out": tokens_out, "seconds": time.perf_counter() - t0}
@@ -197,10 +190,7 @@ def check_code(code):
             raise ValueError(f"Δεν επιτρέπεται: .{node.attr}")
 
 
-# Modules που φορτώνει εσωτερικά η ίδια η Python και ΟΧΙ ο κώδικας του LLM: π.χ. η datetime.strftime() κάνει
-# "import time" και η datetime.strptime() "import _strptime" μέσα από τη C, μέσω του __import__ του namespace.
-# Χωρίς αυτό, κάθε κώδικας με strftime αποτύγχανε (π.χ. B_ml_r2 της 26/11). Ένα "import time" γραμμένο
-# στον ίδιο τον κώδικα του LLM το απορρίπτει ακόμα η check_code().
+# η strftime/strptime της datetime κάνουν εσωτερικά import αυτά τα modules
 RUNTIME_MODULES = {"time", "_strptime"}
 
 
@@ -210,26 +200,23 @@ def safe_import(name, *args, **kwargs):
     return builtins.__import__(name, *args, **kwargs)
 
 
-# Οι βαριές βιβλιοθήκες που μπορεί να φορτώσει ο κώδικας του LLM. Φορτώνονται μία φορά ΠΡΙΝ από τη χρονομέτρηση.
-# Αλλιώς η πρώτη εκτέλεση ML σε κάθε session (π.χ. Μοντέλο A, επανάληψη 1) θα μετρούσε στο run_seconds και τα ~5 s
-# της πρώτης φόρτωσης της scikit-learn, και ο πίνακας χρόνου του Ερ. 7 δεν θα ήταν δίκαιος.
+# φορτώνονται πριν τη χρονομέτρηση, για να μη μετράει η φόρτωση της sklearn στον χρόνο
 PRELOAD = ["sklearn.ensemble", "sklearn.linear_model", "sklearn.model_selection", "sklearn.preprocessing",
            "sklearn.compose", "sklearn.pipeline", "sklearn.impute", "scipy.stats"]
 
 
 def preload_libraries():
-    """Φορτώνει τις βιβλιοθήκες του PRELOAD. Μετά την πρώτη φορά δεν κοστίζει τίποτα."""
     for name in PRELOAD:
         try:
             importlib.import_module(name)
-        except ImportError:                            # αν λείπει κάποια, το σφάλμα θα φανεί στον κώδικα του LLM
+        except ImportError:
             pass
 
 
 def with_time_limit(func, seconds):
     pool = ThreadPoolExecutor(max_workers=1)
     future = pool.submit(func)
-    pool.shutdown(wait=False)                          # δεν περιμένουμε έναν κώδικα που "κόλλησε"
+    pool.shutdown(wait=False)
     try:
         return future.result(timeout=seconds)
     except FutureTimeout:
@@ -261,7 +248,7 @@ def llm_repair(client, model, solution, df):
     """solution = 'statistical' ή 'ml'. df από τη load_input().
     Επιστρέφει: output (DataFrame ή None), code, error, attempts, tokens_in, tokens_out, llm_seconds, run_seconds."""
     system, message = build_prompt(solution, df)
-    preload_libraries()                                # εκτός χρονομέτρησης (βλ. PRELOAD)
+    preload_libraries()
     result = {"output": None, "attempts": 0, "tokens_in": 0, "tokens_out": 0, "llm_seconds": 0.0, "run_seconds": 0.0}
     for attempt in range(2):                           # 1η προσπάθεια + 1 διόρθωση αν αποτύχει
         reply = ask_llm(client, model, system, message)
@@ -285,7 +272,7 @@ def llm_repair(client, model, solution, df):
 
 
 def error_location(exc, code):
-    """Σε ποια γραμμή του κώδικα του LLM έγινε το σφάλμα, ώστε η 2η προσπάθεια να ξέρει τι να διορθώσει."""
+    """Η γραμμή του κώδικα όπου έγινε το σφάλμα."""
     frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == "<llm_code>"]
     if not frames:
         return ""
