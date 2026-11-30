@@ -1,23 +1,43 @@
 # BPM-GenAI
 
-**Live app:** https://bpm-genai.streamlit.app
+**Live app: https://bpm-genai.streamlit.app**
 
-A Python project for exploring process mining and generative AI using an insurance-claims event log. It includes a Streamlit app, scripts for analysing and repairing timestamps, Petri-net discovery, and comparisons of repair quality, runtime, and cost.
+Εργασία BPM-GenAI για το μάθημα ΜΗΥΠ 521: process mining και generative AI πάνω σε ένα event log διαχείρισης ασφαλιστικών απαιτήσεων (insurance claims). Το project περιλαμβάνει μια εφαρμογή Streamlit και scripts Python για τον εντοπισμό και τη διόρθωση λαθών στα timestamps, την ανακάλυψη Petri nets, έναν ψηφιακό βοηθό με LLM, περιλήψεις traces, και τη σύγκριση της ποιότητας, του χρόνου και του κόστους των λύσεων. Κάθε φάκελος `qN_*` απαντά στο Ερώτημα N της εκφώνησης.
 
-Each `qN_*` folder answers Question N of the assignment (ΜΗΥΠ 521, Εργασία BPM-GenAI) and has its own `README.md`, in Greek, with the method and the results.
+## Περιεχόμενα
 
-## Requirements
+1. [Εγκατάσταση και εκτέλεση](#εγκατάσταση-και-εκτέλεση)
+   - [Απαιτήσεις](#απαιτήσεις)
+   - [Εγκατάσταση](#εγκατάσταση)
+   - [Εκτέλεση της εφαρμογής](#εκτέλεση-της-εφαρμογής)
+   - [Ρύθμιση των API keys](#ρύθμιση-των-api-keys)
+   - [Εκτέλεση των scripts ανάλυσης](#εκτέλεση-των-scripts-ανάλυσης)
+2. [Δομή του project](#δομή-του-project)
+3. [Ερώτημα 1 — Λάθη στα timestamps](#ερώτημα-1--λάθη-στα-timestamps)
+4. [Ερώτημα 2 — Petri nets με α-, heuristic και inductive miner](#ερώτημα-2--petri-nets-με-α--heuristic-και-inductive-miner)
+5. [Ερώτημα 3 — Ψηφιακός βοηθός](#ερώτημα-3--ψηφιακός-βοηθός)
+6. [Ερώτημα 4 — Περίληψη trace με enhancement](#ερώτημα-4--περίληψη-trace-με-enhancement)
+7. [Ερώτημα 5 — Διόρθωση timestamps: 2 LLMs × 2 λύσεις](#ερώτημα-5--διόρθωση-timestamps-2-llms--2-λύσεις)
+8. [Ερώτημα 6 — Πίνακες 2×2 ποιότητας](#ερώτημα-6--πίνακες-22-ποιότητας)
+9. [Ερώτημα 7 — Χρόνος και κόστος](#ερώτημα-7--χρόνος-και-κόστος)
+10. [Βιβλιογραφία](#βιβλιογραφία)
+
+---
+
+## Εγκατάσταση και εκτέλεση
+
+### Απαιτήσεις
 
 - Python 3.12
 - pip
-- Graphviz, if you want to regenerate the Petri-net images for Question 2
-- An API key for an LLM provider, only for the LLM features in Questions 3–5
+- Graphviz, μόνο για να ξαναφτιαχτούν οι εικόνες των Petri nets του Ερωτήματος 2
+- API key για έναν πάροχο LLM, μόνο για τις λειτουργίες LLM των Ερωτημάτων 3–5
 
-The project includes the event logs and previously generated results. You can run the app and view those results without an LLM API key.
+Το project περιέχει τα event logs και τα αποτελέσματα που έχουν ήδη παραχθεί. Η εφαρμογή ανοίγει και τα αποτελέσματα φαίνονται χωρίς API key.
 
-## Installation
+### Εγκατάσταση
 
-Open a terminal in the project folder and create a virtual environment.
+Ανοίξτε ένα terminal στον φάκελο του project και δημιουργήστε ένα virtual environment.
 
 **Windows PowerShell**
 
@@ -28,7 +48,7 @@ python -m pip install --upgrade pip
 pip install -r requirements-local.txt
 ```
 
-**macOS or Linux**
+**macOS ή Linux**
 
 ```bash
 python3.12 -m venv .venv
@@ -37,62 +57,62 @@ python -m pip install --upgrade pip
 pip install -r requirements-local.txt
 ```
 
-`requirements-local.txt` installs the app dependencies from `requirements.txt` plus the additional packages used by the local process-mining analysis. To install only the dependencies for the Streamlit app, use `pip install -r requirements.txt` instead.
+Το `requirements-local.txt` εγκαθιστά τις βιβλιοθήκες της εφαρμογής από το `requirements.txt` και επιπλέον όσες χρειάζεται η τοπική ανάλυση process mining. Για να εγκαταστήσετε μόνο όσα χρειάζεται η εφαρμογή Streamlit, χρησιμοποιήστε `pip install -r requirements.txt`.
 
-### Graphviz (optional)
+#### Graphviz (προαιρετικό)
 
-Install Graphviz and ensure its `dot` executable is available on your system `PATH` to generate the Petri-net diagrams. See the [Graphviz download page](https://graphviz.org/download/). This system dependency is separate from the Python packages.
+Για τα διαγράμματα των Petri nets εγκαταστήστε το Graphviz και βεβαιωθείτε ότι το εκτελέσιμο `dot` βρίσκεται στο `PATH` του συστήματος. Δείτε τη [σελίδα λήψης του Graphviz](https://graphviz.org/download/). Πρόκειται για εξάρτηση του συστήματος, ξεχωριστή από τις βιβλιοθήκες Python.
 
-## Run the application
+### Εκτέλεση της εφαρμογής
 
-From the project folder, with the virtual environment activated:
+Από τον φάκελο του project, με ενεργό το virtual environment:
 
 ```bash
 streamlit run app.py
 ```
 
-Streamlit prints a local URL in the terminal; open it in a browser. The app contains pages for:
+Το Streamlit τυπώνει στο terminal μια τοπική διεύθυνση URL· ανοίξτε τη σε έναν browser. Η εφαρμογή έχει μία σελίδα για κάθε ερώτημα:
 
-1. Timestamp-error analysis
-2. Petri-net discovery
-3. An LLM-powered data assistant
-4. LLM-generated trace summaries
-5. Timestamp repair with LLMs
-6. Repair-quality metrics
-7. Runtime and cost metrics
+1. Ανάλυση των λαθών στα timestamps
+2. Ανακάλυψη Petri nets
+3. Ψηφιακός βοηθός με LLM
+4. Περιλήψεις traces με LLM
+5. Διόρθωση timestamps με LLMs
+6. Μετρικές ποιότητας της διόρθωσης
+7. Μετρικές χρόνου και κόστους
 
-Pages with results already stored in the repository can be viewed without API keys. Questions 3–5 make LLM requests and require a key for the selected provider. Requests may incur charges from that provider.
+Οι σελίδες με αποτελέσματα που είναι ήδη αποθηκευμένα στο repository ανοίγουν χωρίς API keys. Τα Ερωτήματα 3–5 κάνουν κλήσεις σε LLM και χρειάζονται key για τον πάροχο που επιλέγεται. Οι κλήσεις μπορεί να χρεωθούν από τον πάροχο.
 
-## Configure LLM API keys
+### Ρύθμιση των API keys
 
-For the Streamlit app, create `.streamlit/secrets.toml` and add the key(s) for the provider(s) you intend to use. The project includes `.streamlit/secrets.toml.example` as a reference. For example:
+Για την εφαρμογή Streamlit, δημιουργήστε το `.streamlit/secrets.toml` και προσθέστε τα keys των παρόχων που θα χρησιμοποιήσετε. Ως πρότυπο υπάρχει το `.streamlit/secrets.toml.example`. Για παράδειγμα:
 
 ```toml
 OPENAI_API_KEY = "your-openai-api-key"
 GEMINI_API_KEY = "your-gemini-api-key"
 ```
 
-The default models are OpenAI `gpt-4o-mini-2024-07-18` and Google Gemini `gemini-3.8-flash`. You only need to configure keys for providers you use. Other supported options include Anthropic and OpenAI-compatible services; see the example secrets file for the corresponding settings.
+Τα προεπιλεγμένα μοντέλα είναι το OpenAI `gpt-4o-mini-2024-07-18` και το Google Gemini `gemini-3.8-flash`. Χρειάζονται keys μόνο για τους παρόχους που χρησιμοποιείτε. Υποστηρίζονται και η Anthropic και υπηρεσίες συμβατές με το API της OpenAI· οι αντίστοιχες ρυθμίσεις φαίνονται στο παράδειγμα του αρχείου secrets. Η εταιρεία και το όνομα κάθε μοντέλου ορίζονται με τα `MODEL_A_*` και `MODEL_B_*` και φαίνονται στην πλαϊνή στήλη της εφαρμογής· ο κώδικας είναι ο ίδιος για κάθε εταιρεία.
 
-For terminal commands that call an LLM, set the relevant API key as an environment variable instead. In Windows PowerShell:
+Για τις εντολές terminal που καλούν LLM, ορίστε το key ως μεταβλητή περιβάλλοντος. Σε Windows PowerShell:
 
 ```powershell
 $env:OPENAI_API_KEY = "your-openai-api-key"
 $env:GEMINI_API_KEY = "your-gemini-api-key"
 ```
 
-In macOS or Linux:
+Σε macOS ή Linux:
 
 ```bash
 export OPENAI_API_KEY="your-openai-api-key"
 export GEMINI_API_KEY="your-gemini-api-key"
 ```
 
-Keep actual API keys private. Do not add them to source files or share them.
+Κρατήστε τα πραγματικά API keys ιδιωτικά. Μην τα γράφετε σε αρχεία κώδικα και μην τα μοιράζεστε.
 
-## Run the analysis scripts
+### Εκτέλεση των scripts ανάλυσης
 
-Run commands from the project folder, with the virtual environment activated. Existing results are included, so these steps are only needed if you want to regenerate them.
+Οι εντολές τρέχουν από τον φάκελο του project, με ενεργό το virtual environment. Τα αποτελέσματα υπάρχουν ήδη, άρα τα βήματα αυτά χρειάζονται μόνο για να ξαναπαραχθούν.
 
 ```bash
 python data/make_synthetic_log.py
@@ -103,38 +123,703 @@ python q6_quality_tables/make_tables.py
 python q7_time_cost/make_tables.py
 ```
 
-The order matters: the non-LLM repair script uses the error labels generated by Question 1, and Petri-net discovery uses the repaired logs generated by Question 5. Question 2 also requires Graphviz to create its diagrams. The synthetic log uses a fixed random seed, so regenerating it produces the same data.
+Η σειρά έχει σημασία: η διόρθωση χωρίς LLM χρησιμοποιεί τις ετικέτες λαθών του Ερωτήματος 1, και η ανακάλυψη των Petri nets χρησιμοποιεί τα διορθωμένα logs του Ερωτήματος 5. Το Ερώτημα 2 χρειάζεται και το Graphviz για τα διαγράμματα. Το συνθετικό log χρησιμοποιεί σταθερό random seed, άρα αν ξαναπαραχθεί βγαίνουν τα ίδια δεδομένα.
 
-To run the LLM repair experiment on the synthetic log (requires the default OpenAI and Gemini keys):
+Για το πείραμα διόρθωσης με LLM στο συνθετικό log (χρειάζονται τα keys των προεπιλεγμένων OpenAI και Gemini):
 
 ```bash
 python q5_timestamp_repair/repair_with_llm.py --dataset synthetic --reps 3
 ```
 
-Then regenerate the comparison tables:
+Μετά ξαναφτιάχνονται οι πίνακες σύγκρισης:
 
 ```bash
 python q6_quality_tables/make_tables.py
 python q7_time_cost/make_tables.py
 ```
 
-Each run is appended to `q5_timestamp_repair/results/<dataset>/llm_runs/`, and the tables average all saved runs. To start from scratch, delete that folder first. The full synthetic experiment (12 runs) cost about $0.60.
+Κάθε εκτέλεση προστίθεται στο `q5_timestamp_repair/results/<dataset>/llm_runs/` και οι πίνακες παίρνουν τον μέσο όρο όλων των αποθηκευμένων εκτελέσεων. Για να ξεκινήσετε από την αρχή, σβήστε πρώτα αυτόν τον φάκελο. Το πλήρες πείραμα στο συνθετικό log (12 εκτελέσεις) κόστισε περίπου 0.60 $.
 
-The repair script accepts `--dataset original` or `--dataset synthetic`. Use `python q5_timestamp_repair/repair_with_llm.py --help` to see the available provider, model, and experiment options.
+Το script διόρθωσης δέχεται `--dataset original` ή `--dataset synthetic`. Με `python q5_timestamp_repair/repair_with_llm.py --help` φαίνονται οι επιλογές για πάροχο, μοντέλο και πείραμα.
 
-## Project layout
+---
+
+## Δομή του project
 
 ```text
-app.py                        Streamlit application
-requirements.txt              App dependencies
-requirements-local.txt        App and local-analysis dependencies
-.streamlit/                   Example secrets file
-data/                         Original and synthetic event logs
-q1_errors/                    Question 1: timestamp-error detection
-q2_petri_nets/                Question 2: process-model discovery
-q3_assistant/                 Question 3: LLM data assistant
-q4_trace_summary/             Question 4: LLM trace summaries
-q5_timestamp_repair/          Question 5: timestamp-repair methods and results
-q6_quality_tables/            Question 6: quality metrics and comparison tables
-q7_time_cost/                 Question 7: runtime and cost calculations
+app.py                        Εφαρμογή Streamlit
+requirements.txt              Βιβλιοθήκες της εφαρμογής
+requirements-local.txt        Βιβλιοθήκες της εφαρμογής και της τοπικής ανάλυσης
+.streamlit/                   Παράδειγμα αρχείου secrets
+data/                         Αρχικό και συνθετικό event log
+q1_errors/                    Ερώτημα 1: εντοπισμός λαθών στα timestamps
+q2_petri_nets/                Ερώτημα 2: ανακάλυψη μοντέλων διαδικασίας
+q3_assistant/                 Ερώτημα 3: ψηφιακός βοηθός με LLM
+q4_trace_summary/             Ερώτημα 4: περιλήψεις traces με LLM
+q5_timestamp_repair/          Ερώτημα 5: μέθοδοι και αποτελέσματα διόρθωσης timestamps
+q6_quality_tables/            Ερώτημα 6: μετρικές ποιότητας και πίνακες σύγκρισης
+q7_time_cost/                 Ερώτημα 7: υπολογισμός χρόνου και κόστους
 ```
+
+Κάθε φάκελος `qN_*` έχει ένα `page.py` (η σελίδα «Ερ. N» της εφαρμογής), το script με τη λογική του ερωτήματος και, όπου υπάρχουν, τα αποτελέσματα στο `results/original/` (αρχικό log) και `results/synthetic/` (συνθετικό log).
+
+**Τα δύο logs:**
+
+- **Αρχικό log** (`data/`): 100 cases, 500 events, σε CSV και XES. Τα λάθη του δεν είναι γνωστά εκ των προτέρων.
+- **Συνθετικό log** (`data/make_synthetic_log.py`): ίδια δομή, με 27 λάθη που βάλαμε εμείς και γνωστή σωστή τιμή για καθένα (`data/synthetic_truth.csv`). Χρησιμεύει ως «gold standard» για τις μετρικές των Ερωτημάτων 5–7.
+
+---
+
+## Ερώτημα 1 — Λάθη στα timestamps
+
+> *«Στο αρχείο υπάρχουν λάθη στα timestamps. Με κατάλληλη επεξεργασία και ανάλυση των δεδομένων να ανακαλύψετε που υπάρχουν τα λάθη αυτά, να τα υποδείξετε και να τα εξηγήσετε. Η επεξεργασία θα πρέπει να γίνει με κάποιο προγραμματιστικό εργαλείο (πχ. βιβλιοθήκη PM4PY της Python) και όχι μέσω μοντέλων LLM.»*
+
+| Αρχείο | Τι κάνει |
+|---|---|
+| `q1_errors/find_errors.py` | Όλη η λογική: φόρτωση, κανόνες, variants, σύγκριση με το XES, dotted chart |
+| `q1_errors/page.py` | Η σελίδα «Ερ. 1» της εφαρμογής |
+| `q1_errors/results/original/` | `errors.csv`, `summary.csv`, `activity_checks.csv`, `variants.csv`, `dotted_chart.png`, `xes_check.txt` |
+| `q1_errors/results/synthetic/` | Τα ίδια για το συνθετικό log |
+
+Εκτέλεση: `python q1_errors/find_errors.py`
+
+### Μέθοδος (χωρίς LLM)
+
+Το CSV διαβάζεται **ως κείμενο**, ώστε το pandas να μη «διορθώσει» σιωπηλά κανένα λάθος. Η ανάλυση γίνεται με pandas και PM4Py [1].
+
+Ελέγχουμε τα ίδια τα timestamps **και** τη σειρά των δραστηριοτήτων που προκύπτει από αυτά. Οι κανόνες στηρίζονται σε τρεις ιδιότητες των σωστών events:
+
+- κάθε case γίνεται μέσα σε **μία ημέρα**,
+- μέσα σε ένα case, ο χρόνος **δεν πηγαίνει πίσω** από γραμμή σε γραμμή του αρχείου,
+- ταξινομημένα κατά χρόνο, τα βήματα ακολουθούν την **κανονική σειρά** της διαδικασίας. Η σειρά αυτή βγαίνει από τα ίδια τα δεδομένα, ως το συχνότερο variant (93 από τα 100 cases): Register → Verify → Evaluate → Approve → Close.
+
+Οι κανόνες τρέχουν με την παρακάτω σειρά, ώστε ένα λάθος να μη «μολύνει» τον έλεγχο του επόμενου:
+
+| Κανόνας | Πότε ένα timestamp είναι λάθος |
+|---|---|
+| **E1_missing** | η τιμή είναι κενή |
+| **E2_truncated_format** | δεν έχει πλήρη μορφή `YYYY-MM-DDTHH:MM:SS` (π.χ. `2026-09-13T16`) |
+| **E4_extreme_outlier** | η ημερομηνία διαφέρει από τη συχνότερη ημερομηνία του case |
+| **E3_negative_duration** | είναι νωρίτερα από το προηγούμενο σωστό event του case |
+| **E5_activity_order** | μαζί με το timestamp ενός άλλου βήματος βάζει τα δύο βήματα σε σειρά που δεν υπάρχει στη διαδικασία (π.χ. Approve πριν από Evaluate). Τα δύο timestamps είναι **ανεστραμμένα**, άρα λάθος είναι και τα δύο. |
+
+Το E5 κοιτά μόνο events που πέρασαν τα E1–E4, άρα δεν μετρά δεύτερη φορά ένα λάθος που έχει ήδη βρεθεί.
+
+### Αποτελέσματα στο αρχικό log: 29 λανθασμένα timestamps
+
+| Τύπος | Events | Cases | Εξήγηση |
+|---|---|---|---|
+| **E1** κενό | 5 | 28, 34, 70, 77, 84 | Το PM4Py **διαγράφει** αυτά τα events, άρα τα traces μένουν ελλιπή (π.χ. το Case_77 ξεκινά από Verify). |
+| **E2** ελλιπές | 5 | 13, 16, 20, 75, 93 | Διαβάζεται ως `HH:00`, άρα σφάλμα έως 59 λεπτά. Στο Case_20 η απόσταση Register → Verify γίνεται 128 λεπτά, ενώ στα σωστά events είναι 30–120. |
+| **E3** αρνητική διάρκεια | 5 | 5, 6, 31, 60, 81 | Σε **όλα** το Approve είναι ακριβώς **15 λεπτά πριν** από το Evaluate: **συστηματικό** λάθος, όχι τυχαίο. |
+| **E4** λάθος ημέρα | 0 | — | Δεν υπάρχει στο αρχικό log (υπάρχει στο συνθετικό). |
+| **E5** ανεστραμμένα βήματα | 14 | 4, 15, 29, 32, 36, 82, 95 | Το Approve έχει χρόνο **61–115 λεπτά πριν** από το Evaluate. Κάθε χρόνος μόνος του φαίνεται κανονικός (ίδια ημέρα, αυξάνει από γραμμή σε γραμμή), αλλά οι δύο χρόνοι έχουν γραφτεί ο ένας στη θέση του άλλου. |
+
+**Γιατί το E5 είναι λάθος και όχι πραγματικό variant:** μια απαίτηση δεν μπορεί να εγκριθεί πριν αξιολογηθεί, και η εκφώνηση ορίζει ότι τα λάθη του αρχείου βρίσκονται στα timestamps· άρα η σειρά Approve → Evaluate προκύπτει από ανεστραμμένους χρόνους και όχι από μια εναλλακτική εκτέλεση της διαδικασίας.
+
+**Έλεγχοι της στήλης Activity** (`activity_checks.csv`): κανένα άγνωστο όνομα δραστηριότητας, κανένα βήμα που λείπει, κανένα διπλό βήμα. Κάθε case έχει ακριβώς τα 5 βήματα, μία φορά το καθένα. Άρα το μόνο πρόβλημα που αφορά το Activity είναι η σειρά τους (E5).
+
+Τρεις επιπλέον έλεγχοι:
+
+- **CSV και XES:** ίδιες ακριβώς τιμές (0 διαφορές σε 500 events). Τα λάθη υπάρχουν στα ίδια τα δεδομένα και δεν οφείλονται στη μετατροπή.
+- **Τι «βλέπει» το PM4Py:** χωρίς έλεγχο βρίσκει **5 variants** αντί για τα 2 του αρχείου. Το κανονικό variant πέφτει από 93 σε 83 cases (`variants.csv`).
+- **Dotted chart:** κάθε γραμμή είναι ένα case και κάθε σημείο ένα event. Τα λάθη έχουν κόκκινο κύκλο και τα κενά κόκκινο Χ.
+
+Τα 7 cases με E5 είναι ο λόγος που το αρχείο έχει ήδη 2 variants. Μαζί με τα E3, που επίσης βάζουν το Approve πριν από το Evaluate όταν ταξινομηθούν κατά χρόνο, το PM4Py βλέπει αυτό το variant σε 12 cases.
+
+![Dotted chart του αρχικού log](q1_errors/results/original/dotted_chart.png)
+
+### Συνθετικό log: 27 λανθασμένα timestamps
+
+E1 5, E2 5, E3 5, E4 4, E5 8 (cases 25, 34, 59, 80). Εντοπίζονται **όλα** τα λάθη που βάλαμε (`data/synthetic_truth.csv`), χωρίς κανένα false positive. Τα 8 events E5 είναι οι 4 ανταλλαγές Evaluate ↔ Approve. Οι έλεγχοι της στήλης Activity βγάζουν και εδώ 0. Dotted chart: [q1_errors/results/synthetic/dotted_chart.png](q1_errors/results/synthetic/dotted_chart.png).
+
+---
+
+## Ερώτημα 2 — Petri nets με α-, heuristic και inductive miner
+
+> *«Με βάση και πάλι κάποιο προγραμματιστικό εργαλείο (πχ. βιβλιοθήκη PM4PY της Python), χρησιμοποιήστε τους αλγορίθμους α-miner, heuristic miner, inductive miner για να παράξετε το Petri-Net μοντέλο της διαδικασίας και αναλύστε τις διαφορές που παρατηρείτε. Σχολιάστε το κάθε μοντέλο λαμβάνοντας υπόψιν τα λάθη στα timestamps.»*
+
+| Αρχείο | Τι κάνει |
+|---|---|
+| `q2_petri_nets/discover_models.py` | Τρέχει τους 3 αλγορίθμους σε 2 εκδοχές του log, αποθηκεύει Petri nets και μετρικές |
+| `q2_petri_nets/page.py` | Η σελίδα «Ερ. 2» της εφαρμογής |
+| `q2_petri_nets/results/<log>/` | `petri_<αλγόριθμος>_<εκδοχή>.png` (6 εικόνες) και `metrics.csv` |
+
+Εκτέλεση: `python q2_petri_nets/discover_models.py`. Χρειάζεται πρώτα τα αποτελέσματα των Ερωτημάτων 1 και 5, και το Graphviz για τις εικόνες.
+
+### Μέθοδος
+
+Χρησιμοποιούμε τους α-miner [2], heuristic miner [3] και inductive miner [4] του PM4Py [1]. Κάθε αλγόριθμος τρέχει σε δύο εκδοχές του log, για να φανεί πώς επηρεάζουν τα λάθη το μοντέλο:
+
+- **raw:** όπως το διαβάζει το PM4Py, με τα λάθη,
+- **repaired:** μετά τη διόρθωση των 29 λαθών timestamp του Ερωτήματος 1 (E1, E2, E3, E5) με το Ερώτημα 5 (Λύση Α, στατιστική).
+
+**Ορισμοί:**
+
+- **Fitness:** πόσο καλά «χωράει» το log στο μοντέλο (token-based replay).
+- **Precision:** αν το μοντέλο επιτρέπει συμπεριφορά που δεν υπάρχει στο log (token-based replay, ETConformance [5]).
+- **Sound:** κάθε case μπορεί να ολοκληρωθεί σωστά, χωρίς αδιέξοδα.
+- **Silent transition:** «αόρατο» βήμα που επιτρέπει παράλειψη δραστηριοτήτων.
+
+### Αποτελέσματα (αρχικό log)
+
+| Log | Αλγόριθμος | Fitness | Precision | Τέλεια traces | Sound | Places | Transitions | Silent transitions |
+|---|---|---|---|---|---|---|---|---|
+| raw | α-miner | 0.937 | 1.000 | 0% | **Όχι** | 8 | 5 | 0 |
+| raw | Heuristic | 0.977 | 1.000 | 84% | Ναι | 8 | 6 | 1 |
+| raw | Inductive | **1.000** | **0.729** | 100% | Ναι | 8 | 9 | 4 |
+| repaired | α-miner | 1.000 | 1.000 | 100% | Ναι | 6 | 5 | 0 |
+| repaired | Heuristic | 1.000 | 1.000 | 100% | Ναι | 6 | 5 | 0 |
+| repaired | Inductive | 1.000 | 1.000 | 100% | Ναι | 6 | 5 | 0 |
+
+Variants: 5 στο raw, **1** στο repaired. Και τα 100 cases ακολουθούν Register → Verify → Evaluate → Approve → Close.
+
+| Αλγόριθμος | raw | repaired |
+|---|---|---|
+| α-miner | ![α-miner raw](q2_petri_nets/results/original/petri_alpha_raw.png) | ![α-miner repaired](q2_petri_nets/results/original/petri_alpha_repaired.png) |
+| Heuristic | ![Heuristic raw](q2_petri_nets/results/original/petri_heuristic_raw.png) | ![Heuristic repaired](q2_petri_nets/results/original/petri_heuristic_repaired.png) |
+| Inductive | ![Inductive raw](q2_petri_nets/results/original/petri_inductive_raw.png) | ![Inductive repaired](q2_petri_nets/results/original/petri_inductive_repaired.png) |
+
+### Σχολιασμός
+
+**α-miner: ο πιο ευαίσθητος στα λάθη.**
+
+- Υπάρχει trace που ξεκινά από Verify (κενό Register στο Case_77) και trace Register → Evaluate (κενό Verify στο Case_28). Γι' αυτό ο α-miner φτιάχνει επιπλέον places και το δίκτυο βγαίνει **μη sound**.
+- Συγκεκριμένα, το Verify έχει **δύο places εισόδου**: την αρχική place και την έξοδο του Register. Όταν εκτελεστεί το Register, παίρνει το token της αρχικής place, άρα το Verify δεν μπορεί πια να εκτελεστεί. Γι' αυτό κανένα trace δεν «παίζεται» χωρίς λάθος (0% τέλεια traces).
+- Η precision 1.000 στο raw δεν έχει νόημα όταν κανένα trace δεν χωράει στο μοντέλο.
+- Επειδή εμφανίζονται και οι δύο σειρές Evaluate/Approve (λόγω των E3 και των 7 cases με ανεστραμμένα timestamps, E5), τις θεωρεί **παράλληλες**. Είναι τυπικό αποτέλεσμα λανθασμένης σειράς events [6].
+
+**Heuristic miner: πιο ανθεκτικός.**
+
+- Μετρά συχνότητες και αγνοεί τις σπάνιες σχέσεις. Προσθέτει μόνο ένα silent transition (για παράλειψη του Register) και έχει fitness 0.977.
+- Το Approve όμως γίνεται **AND-join**: έχει δύο places εισόδου, μία από το Verify και μία από το Evaluate, και περιμένει και τα δύο. Η σειρά Approve → Evaluate (των E3 και των 7 cases με E5) δεν μοντελοποιείται, γιατί την κόβει το dependency threshold 0.5. Γι' αυτό το 16% των traces δεν χωράει (84% τέλεια traces).
+
+**Inductive miner: sound, αλλά υπεργενικεύει.**
+
+- Εγγυάται sound μοντέλο και fitness 1.0.
+- Το πετυχαίνει με 4 silent transitions που επιτρέπουν παράλειψη των Register, Verify και Evaluate. Γι' αυτό η precision πέφτει στο **0.729**: το μοντέλο επιτρέπει, π.χ., κλείσιμο απαίτησης χωρίς αξιολόγηση.
+
+**Μετά τη διόρθωση των timestamps:**
+
+- Τα κενά (E1) συμπληρώνονται, άρα **χάνονται όλα τα silent transitions** και τα traces που ξεκινούσαν από Verify ή παρέλειπαν βήματα.
+- Τα E3 και E5 διορθώνονται, άρα το Approve έρχεται πάντα μετά το Evaluate. Τα variants πέφτουν από 5 σε **1**.
+- Και οι **τρεις** αλγόριθμοι βρίσκουν τότε το **ίδιο** sequential Petri net: Register → Verify → Evaluate → Approve → Close, με 6 places, 5 transitions, fitness = precision = 1 και 100% τέλεια traces.
+- Άρα **όλες** οι διαφορές των τριών μοντέλων στο raw οφείλονται στα λάθη των timestamps:
+  - τα κενά και οι ελλιπείς τιμές δίνουν silent transitions, μη sound α-miner και χαμηλή precision στο Inductive,
+  - οι αρνητικές διάρκειες και τα ανεστραμμένα timestamps δίνουν την ψεύτικη παραλληλία Evaluate ∥ Approve.
+- Χωρίς τον έλεγχο της σειράς (E5) τα 7 cases θα έμεναν. Τότε ο α-miner και ο Inductive θα έδειχναν Evaluate ∥ Approve, και ο Heuristic θα είχε fitness 0.991 με 93% τέλεια traces.
+
+**Συνθετικό log** (έχει και λάθη ημέρας E4, 7 variants στο raw): ο α-miner πέφτει σε fitness **0.757** (precision 0.99, 0% τέλεια traces, μη sound), ο Heuristic βγαίνει **μη sound** (fitness 0.984, 85% τέλεια traces, 4 silent transitions) και ο Inductive έχει fitness 1.0 με precision 0.741. Μετά τη διόρθωση, και οι τρεις αλγόριθμοι δίνουν το ίδιο sequential μοντέλο με fitness = precision = 1. Οι 4 ανταλλαγές Evaluate ↔ Approve εντοπίζονται (E5) και διορθώνονται. Εικόνες και μετρικές: [q2_petri_nets/results/synthetic/](q2_petri_nets/results/synthetic/).
+
+---
+
+## Ερώτημα 3 — Ψηφιακός βοηθός
+
+> *«Χρησιμοποιήστε ένα LLM της επιλογής σας και αναπτύξτε έναν ψηφιακό βοηθό σε απλό γραφικό περιβάλλον (GUI) τον οποίο θα χρησιμοποιήσετε για να παρουσιάσετε σε πίνακες και γραφικές παραστάσεις διάφορα ερωτήματα, όπως για παράδειγμα "Show me all claims handled by User_42 that exceeded $500" ή "Which activities have the longest waiting times and what is their percentage over the total?"»*
+
+| Αρχείο | Τι κάνει |
+|---|---|
+| `q3_assistant/assistant.py` | Όλη η λογική: δεδομένα, prompt, κλήση του LLM, έλεγχος και εκτέλεση του κώδικα |
+| `q3_assistant/page.py` | Η σελίδα «Ερ. 3» της εφαρμογής (GUI) |
+
+Στην εφαρμογή: σελίδα **Ερ. 3**. Από το terminal: `python q3_assistant/assistant.py "η ερώτησή σας"` (χρειάζεται `OPENAI_API_KEY`).
+
+### Πώς δουλεύει (text-to-pandas)
+
+1. Ο χρήστης γράφει μια ερώτηση.
+2. Το LLM παίρνει **μόνο** την περιγραφή των πινάκων (στήλες, χρήστες, δραστηριότητες, εύρος κόστους). Δεν βλέπει τα δεδομένα.
+3. Γράφει κώδικα pandas που ορίζει: `result` (πίνακας), `answer` (κείμενο), `fig` (γράφημα Plotly ή None).
+4. Ο κώδικας **ελέγχεται πριν εκτελεστεί**. Απαγορεύονται: imports εκτός λίστας (pandas, numpy, math, datetime, re, statistics, plotly, collections), πρόσβαση σε αρχεία (`read_*`, και `to_*` που γράφουν σε αρχείο), μεταβλητές περιβάλλοντος και κλήσεις συστήματος (`os`, `sys`, `io`, `environ`). Μετά **εκτελείται τοπικά**, πάνω στα πραγματικά δεδομένα, με όριο χρόνου.
+5. Αν βγάλει σφάλμα, στέλνουμε το σφάλμα στο LLM και ξαναγράφει τον κώδικα **μία φορά**.
+6. Η σελίδα δείχνει απάντηση, γράφημα, πίνακα, κώδικα, tokens και χρόνο.
+
+Έτσι οι αριθμοί **υπολογίζονται** από τα δεδομένα και δεν τους «μαντεύει» το LLM.
+
+**Δεδομένα:** από προεπιλογή το **διορθωμένο** log (Ερ. 5, Λύση Α), γιατί με τα λάθη οι χρόνοι αναμονής βγαίνουν λάθος. Η σελίδα επιτρέπει και το αρχικό log, για σύγκριση.
+
+- `events`: ένα event ανά γραμμή + `waiting_min` (λεπτά από το προηγούμενο event του case).
+- `cases`: ένα case ανά γραμμή (αρχή, τέλος, `total_cost`, χρήστες, variant, `duration_min`).
+
+**Κανόνες στο prompt κατά των hallucinations:**
+
+- Αν ο χρήστης, το case ή η δραστηριότητα **δεν υπάρχει**, το LLM επιστρέφει κενό πίνακα και λέει ποιες τιμές υπάρχουν.
+- Αν η ερώτηση είναι διφορούμενη, διαλέγει μία ερμηνεία και τη **δηλώνει**.
+- Οι αριθμοί του κειμένου μπαίνουν με f-strings από υπολογισμένες τιμές, όχι «με το χέρι».
+
+### Περίληψη case από τον βοηθό (σύνδεση με το Ερ. 4)
+
+Αν η ερώτηση ζητά **περίληψη** και δίνει **κωδικό case** (π.χ. «Summarize Case_60», «Δώσε περίληψη του case 60»), ο βοηθός δεν γράφει κώδικα. Χρησιμοποιεί τις συναρτήσεις του Ερωτήματος 4 (`q4_trace_summary/trace_summary.py`):
+
+1. `trace_facts()`: τα στοιχεία του case με pandas (από το διορθωμένο log του Ερ. 5),
+2. `summarize_case()`: το LLM γράφει την περίληψη με enhancement,
+3. `check_numbers()`: ποσοστό αριθμών της περίληψης που υπάρχουν στα στοιχεία.
+
+Η σελίδα δείχνει την περίληψη, πίνακα με τα βήματα, γράφημα (λεπτά ανά βήμα έναντι του τυπικού) και τον έλεγχο hallucination. Αν το case δεν υπάρχει, δεν γίνεται κλήση στο LLM και η απάντηση λέει ποια cases υπάρχουν. Μια ερώτηση με κωδικό case αλλά χωρίς λέξη περίληψης (π.χ. «Show all events of Case_60») πηγαίνει στον κανονικό δρόμο (κώδικας pandas).
+
+### Οι σωστές απαντήσεις στα παραδείγματα της εκφώνησης
+
+| Ερώτηση | Σωστή απάντηση |
+|---|---|
+| *Show me all claims handled by User_42 that exceeded $500* | Ο **User_42 δεν υπάρχει** (υπάρχουν User_A έως User_E). Σωστό αποτέλεσμα: **κενός πίνακας**, όχι επινοημένα δεδομένα. |
+| Το ίδιο για υπαρκτό χρήστη (π.χ. User_B) | Διφορούμενο: **κανένα** μεμονωμένο event δεν ξεπερνά τα 500 $ (μέγιστο 500). Αν εννοείται το **συνολικό** κόστος της απαίτησης, το ξεπερνούν **όλες**. Ο User_B συμμετέχει σε 72 απαιτήσεις. |
+| *Which activities have the longest waiting times and what is their percentage over the total?* | Διορθωμένο log, μέση αναμονή: **Evaluate 78.8 λεπτά (26.3%)**, Verify 74.8 (25.0%), Approve 73.2 (24.4%), Close 72.5 (24.2%). Οι διαφορές είναι μικρές: δεν υπάρχει έντονο bottleneck. |
+
+Το log έχει ένα μόνο timestamp ανά event, άρα ο «χρόνος αναμονής» περιλαμβάνει και τον χρόνο επεξεργασίας του βήματος.
+
+---
+
+## Ερώτημα 4 — Περίληψη trace με enhancement
+
+> *«Χρησιμοποιώντας και πάλι το σύστημα που αναπτύξατε στο ερώτημα 3, δώστε τη δυνατότητα στο LLM σας, μέσω κατάλληλων prompts, να παίρνει ένα trace που θα του ορίσετε εσείς (πχ. δίνοντας τον κωδικό του) και να σας επιστρέφει την περίληψη των ενεργειών που έχουν γίνει μαζί με στοιχεία enhancement, όπως για παράδειγμα η ακολουθία Register Claim -> Verify Documents -> Evaluate Claim να μετατρέπεται σε κάτι παρόμοιο όπως "This claim was registered by User A, verified within 2 hours, but was under evaluation for 5 days, costing the company $450 in operational overhead. The customer experienced a bottleneck at stage 3."»*
+
+| Αρχείο | Τι κάνει |
+|---|---|
+| `q4_trace_summary/trace_summary.py` | Όλη η λογική: στοιχεία του case, prompt, κλήση του LLM, έλεγχος αριθμών |
+| `q4_trace_summary/page.py` | Η σελίδα «Ερ. 4» της εφαρμογής |
+
+Στην εφαρμογή: σελίδα **Ερ. 4** (επιλογή CaseID). Από το terminal: `python q4_trace_summary/trace_summary.py Case_60`.
+
+### Πώς δουλεύει: πρώτα τα στοιχεία, μετά το κείμενο
+
+1. Η `trace_facts()` υπολογίζει **με pandas** όλα τα στοιχεία του case:
+   - ποιος έκανε κάθε βήμα και πότε,
+   - πόσο κράτησε κάθε βήμα και πόσο κρατά **τυπικά** (διάμεσος όλων των cases),
+   - **bottleneck**: το βήμα που ξεπερνά περισσότερο την τυπική του διάρκεια,
+   - συνολική διάρκεια και κόστος σε σύγκριση με τον μέσο όρο,
+   - αν τηρήθηκε η κανονική σειρά,
+   - ποια timestamps ήταν **λάθος και εκτιμήθηκαν** (από το Ερ. 5).
+2. Το LLM παίρνει **μόνο** αυτό το JSON και γράφει 5–7 προτάσεις, στο ύφος του παραδείγματος της εκφώνησης, με μία σύσταση στο τέλος.
+3. Η `check_numbers()` ελέγχει ότι **κάθε αριθμός** της περίληψης υπάρχει στο JSON και δίνει ποσοστό «grounded» (μέτρο hallucination).
+
+Enhancement σημαίνει εμπλουτισμός του trace με πληροφορία επιδόσεων (χρόνοι, κόστος, bottlenecks) και οργανωσιακή πληροφορία (ποιος έκανε τι) [7].
+
+### Παράδειγμα: Case_60
+
+Στο Case_60 ένα timestamp ήταν λάθος (E3) και εκτιμήθηκε, άρα φαίνεται και πώς χειρίζεται η περίληψη την αβεβαιότητα. Τα στοιχεία που παίρνει το LLM:
+
+- Καταχωρήθηκε από τον **User_B**. Ακολούθησε την κανονική σειρά.
+- Συνολική διάρκεια **6 h 29 min**, ενώ ο μέσος όρος είναι 4 h 59 min: πιο αργό από το **96%** των cases.
+- Κόστος **1503 $**, ενώ ο μέσος όρος είναι 1414 $.
+- **Bottleneck:** στάδιο 4, Approve Claim, User_D, **1 h 44 min** ενώ το τυπικό είναι 72 λεπτά.
+- Το timestamp του Approve **εκτιμήθηκε**, άρα η περίληψη αναφέρει ότι το συμπέρασμα για αυτό το βήμα είναι **αβέβαιο**.
+
+---
+
+## Ερώτημα 5 — Διόρθωση timestamps: 2 LLMs × 2 λύσεις
+
+> *«Χρησιμοποιήστε δύο LLMs της επιλογής σας και με κατάλληλο χειρισμό των εντολών σε ένα απλό γραφικό περιβάλλον (GUI) προσπαθήστε να λύσετε το πρόβλημα των timestamps με δύο διαφορετικούς τρόπους: Ο ένας με στατιστική επεξεργασία των δεδομένων και ο άλλος με πρόβλεψη η οποία θα είναι βασισμένη σε machine learning (το μοντέλο είναι δικής σας επιλογής). Και οι δύο τρόποι θα πρέπει να αναλυθούν και να αιτιολογηθούν ως προς την επιλογή τους μέσω σύντομης βιβλιογραφικής ανασκόπησης και τεκμηρίωσης των δυνατοτήτων τους. Το σημείο αυτό μπορείτε να το εκτελέσετε πριν το ερώτημα 2 στην περίπτωση που οι αλγόριθμοι αποτυγχάνουν τελείως να παράξουν το μοντέλο της διαδικασίας.»*
+
+### Οι 4 συνδυασμοί
+
+Κάθε LLM λύνει το πρόβλημα **και με τους δύο τρόπους**. Οι 4 συνδυασμοί γεμίζουν τους πίνακες 2×2 των Ερωτημάτων 6 και 7.
+
+| | **Μοντέλο A** (OpenAI, gpt-4o-mini) | **Μοντέλο B** (Google, Gemini 3.8 Flash) |
+|---|---|---|
+| **Λύση Α — Στατιστική** | συνδυασμός 1 | συνδυασμός 2 |
+| **Λύση Β — Machine Learning** | συνδυασμός 3 | συνδυασμός 4 |
+
+| Αρχείο | Τι κάνει |
+|---|---|
+| `q5_timestamp_repair/repair_with_llm.py` | **Το κύριο μέρος:** prompts, κλήση LLM, έλεγχος και εκτέλεση του κώδικα, αποθήκευση των εκτελέσεων |
+| `q5_timestamp_repair/repair_without_llm.py` | Οι δύο λύσεις υλοποιημένες **από εμάς**, χωρίς LLM (σημείο αναφοράς) |
+| `q5_timestamp_repair/page.py` | Η σελίδα «Ερ. 5» της εφαρμογής (GUI) |
+| `q5_timestamp_repair/results/<log>/` | Τα διορθωμένα logs χωρίς LLM (`repaired_statistical.csv`, `repaired_ml.csv`, `corrections.csv`, `times.csv`) και στο `llm_runs/` οι εκτελέσεις των LLMs |
+| `q5_timestamp_repair/archive/llm_runs_v1_timestamp_only/` | 11 παλαιότερες εκτελέσεις (26/11) με το προηγούμενο prompt, που ζητούσε να κρίνονται **μόνο** τα timestamps και όχι η σειρά των βημάτων. Κρατιούνται για διαφάνεια, αλλά **δεν** μπαίνουν στους πίνακες των Ερ. 6–7. |
+
+### Βιβλιογραφική ανασκόπηση
+
+**Το πρόβλημα.** Η ποιότητα των δεδομένων είναι προϋπόθεση για αξιόπιστο process mining. Οι Bose κ.ά. [8] κατατάσσουν τα προβλήματα ποιότητας των event logs σε κατηγορίες (ελλείπουσες, λανθασμένες, ανακριβείς και άσχετες τιμές) και επισημαίνουν ότι τα timestamps είναι το πιο ευάλωτο χαρακτηριστικό, επειδή καθορίζουν τη σειρά των events και επομένως το μοντέλο που ανακαλύπτεται. Οι Suriadi κ.ά. [9] περιγράφουν επαναλαμβανόμενα «μοτίβα ατελειών» (π.χ. *form-based event capture*, *unanchored event*, *inadvertent time travel*)· το τελευταίο αντιστοιχεί στα E3 και E4 του log μας. Οι Dixit κ.ά. [6] δείχνουν ότι λάθη στη σειρά των events οδηγούν σε μοντέλα με ψευδή παραλληλία και προτείνουν εντοπισμό και διόρθωση με βάση τη σειρά της διαδικασίας. Αυτό ακολουθούμε και εμείς: η κανονική σειρά βγαίνει από το συχνότερο variant, και όταν οι χρόνοι δύο βημάτων τα βάζουν σε σειρά που δεν υπάρχει στη διαδικασία (E5), τα δύο timestamps ανταλλάσσονται. Έτσι χάνεται η ψευδής παραλληλία στα μοντέλα του Ερ. 2.
+
+**Λύση Α — Στατιστική επεξεργασία.** Βασίζεται σε ανθεκτικές (robust) εκτιμήσεις και χρονικούς περιορισμούς. Η διάμεσος και το IQR επηρεάζονται ελάχιστα από ακραίες τιμές, σε αντίθεση με τον μέσο όρο και την τυπική απόκλιση, και είναι η τυπική επιλογή σε μικρά δείγματα. Οι Song κ.ά. [10] διατυπώνουν τη διόρθωση timestamps ως πρόβλημα ικανοποίησης χρονικών περιορισμών: ένα timestamp πρέπει να βρίσκεται μεταξύ των γειτονικών events και να σέβεται τις τυπικές διάρκειες. Οι Rogge-Solti κ.ά. [11] επιδιορθώνουν ελλείποντα events και timestamps με στοχαστικά χρονικά μοντέλα της διαδικασίας. Η υλοποίησή μας είναι η απλούστερη μορφή αυτών των ιδεών: παρεμβολή (interpolation) ανάμεσα στους σωστούς γείτονες με βάρη τις διάμεσες διάρκειες, δηλαδή *single imputation* υπό την υπόθεση MAR [12]. Την επιλέξαμε γιατί είναι διαφανής, δεν χρειάζεται εκπαίδευση, δουλεύει με πολύ λίγα δεδομένα (100 cases) και αποτελεί ισχυρό baseline.
+
+**Λύση Β — Πρόβλεψη με Machine Learning.** Η πρόβλεψη χρόνων είναι ώριμο πεδίο (*predictive process monitoring*)· οι Tax κ.ά. [13] χρησιμοποιούν LSTM για την επόμενη δραστηριότητα και τον χρόνο της. Για μικρά πινακοποιημένα δεδομένα, όμως, τα Random Forests [14] είναι συνήθως προτιμότερα: χειρίζονται μη γραμμικές σχέσεις και αλληλεπιδράσεις (π.χ. χρήστης × δραστηριότητα), χρειάζονται ελάχιστη ρύθμιση, δεν υπερπροσαρμόζονται εύκολα χάρη στο bagging και δίνουν feature importance. Το MissForest [15] έδειξε ότι αποδίδουν πολύ καλά ως μέθοδος imputation σε μικτά (κατηγορικά και αριθμητικά) δεδομένα. Την επιλέξαμε γιατί, αν η διάρκεια εξαρτάται από τα χαρακτηριστικά του event (π.χ. οι ακριβότερες απαιτήσεις αξιολογούνται πιο αργά), το ML αξιοποιεί αυτή την πληροφορία, ενώ η διάμεσος την αγνοεί.
+
+**Ο ρόλος των LLMs.** Τα LLMs έχουν αξιόλογη ικανότητα παραγωγής κώδικα [16] αλλά και γνωστή τάση για hallucinations, δηλαδή περιεχόμενο που δεν στηρίζεται στην είσοδο [17]. Για το process mining, οι Berti κ.ά. [18] προτείνουν να δίνονται στο μοντέλο αφαιρέσεις (abstractions) του log αντί για τα ακατέργαστα δεδομένα. Ακολουθώντας αυτή τη λογική, στην υλοποίησή μας τα LLMs **δεν παράγουν απευθείας timestamps**: παράγουν **κώδικα** που εφαρμόζει τη ζητούμενη μέθοδο, ο οποίος εκτελείται πάνω στα πραγματικά δεδομένα και αξιολογείται αντικειμενικά (Ερ. 6).
+
+### Οι δύο λύσεις
+
+- **Λύση Α — Στατιστική:** η αναμενόμενη διάρκεια κάθε βήματος είναι η **διάμεσος** των σωστών διαδοχικών βημάτων.
+- **Λύση Β — Machine Learning:** ένα **Random Forest** (300 δέντρα) προβλέπει τη διάρκεια κάθε βήματος από τη δραστηριότητα, τον χρήστη, το κόστος, τον προηγούμενο χρήστη και το προηγούμενο κόστος.
+
+Και στις δύο:
+
+- διορθώνονται τα λάθη που βρήκε το Ερ. 1 (E1–E5),
+- στα **E5** οι **δύο χρόνοι ανταλλάσσονται**, ώστε τα βήματα να ακολουθούν την κανονική σειρά. Οι σωστοί χρόνοι υπάρχουν ήδη στο case, άρα δεν χρειάζεται εκτίμηση: το βήμα αυτό είναι **ίδιο** στις δύο λύσεις,
+- οι γείτονες κάθε event βρίσκονται με τη **σειρά των γραμμών του αρχείου** μέσα στο case, όχι με το όνομα του Activity,
+- τα υπόλοιπα λάθη (E1–E4) εκτιμώνται από τους σωστούς γείτονες του ίδιου case:
+  `t = t_πριν + (t_μετά − t_πριν) × S_in / (S_in + S_out)`, όπου S_in, S_out οι αναμενόμενες διάρκειες,
+- στα **E2** το αποτέλεσμα μένει μέσα στη γνωστή ώρα (π.χ. 16:00–16:59).
+
+### Πώς λύνουν το πρόβλημα τα LLMs
+
+1. Το LLM παίρνει την περιγραφή του προβλήματος, ένα προφίλ των δεδομένων και τις 12 πρώτες γραμμές.
+2. Γράφει μια συνάρτηση `repair(df)` **με τον τρόπο που του ζητάμε** (prompt Λύσης Α ή Λύσης Β).
+3. Ελέγχουμε τον κώδικα (απαγορεύονται αρχεία, δίκτυο, σύστημα) και τον εκτελούμε σε **όλο** το log.
+4. Αν βγάλει σφάλμα, στέλνουμε στο LLM το σφάλμα **και τη γραμμή του κώδικα** όπου έγινε, και ξαναγράφει τον κώδικα **μία φορά**.
+5. Αποθηκεύουμε διορθωμένο log, κώδικα, tokens και χρόνο (`results/<log>/llm_runs/`). Οι βιβλιοθήκες (scikit-learn, scipy) φορτώνονται πριν από τη χρονομέτρηση, ώστε καμία εκτέλεση να μη χρεώνεται την πρώτη φόρτωσή τους (~5 s).
+
+**Το κοινό μέρος του prompt** περιγράφει:
+
+- τους τύπους λάθους: κενό, ελλιπές, αρνητική διάρκεια, λάθος ημέρα/έτος, και ανεστραμμένα timestamps δύο βημάτων,
+- την κανονική σειρά της διαδικασίας (Register → Verify → Evaluate → Approve → Close),
+- ότι τα ανεστραμμένα timestamps διορθώνονται με **ανταλλαγή**, χωρίς ποτέ να αλλάξει το Activity,
+- τις **εκδόσεις** Python, pandas, numpy και scikit-learn όπου θα τρέξει ο κώδικας,
+- ότι κάθε άλλο import (π.χ. `time`, `os`) απορρίπτεται.
+
+**Γιατί κώδικας** και όχι «δώσε μου τα σωστά timestamps»: 500 γραμμές × 4 συνδυασμοί θα κόστιζαν πολλά tokens και το LLM θα επινοούσε τιμές, ενώ ο κώδικας ελέγχεται, επαναλαμβάνεται και τεκμηριώνεται.
+
+**Τι άλλαξε μετά τις πρώτες εκτελέσεις (26/11):** 5 από τις 11 εκτελέσεις του archive απέτυχαν.
+
+- **`fillna(method=...)`:** δεν υπάρχει πια στο pandas 3. Γι' αυτό το prompt γράφει τώρα τις εκδόσεις.
+- **`KeyError` και `IndexError`:** σφάλματα στον ίδιο τον κώδικα του LLM. Γι' αυτό η 2η προσπάθεια παίρνει τώρα και τη γραμμή του σφάλματος.
+- **`ImportError: … module time`:** ήταν δικό μας σφάλμα. Η `datetime.strftime()` φορτώνει εσωτερικά το `time` μέσω του `__import__` και ο έλεγχος ασφάλειας το απέρριπτε. Τώρα επιτρέπεται μόνο αυτή η εσωτερική φόρτωση· ένα `import time` γραμμένο από το LLM απορρίπτεται ακόμα. Με τη διόρθωση, ο ίδιος κώδικας (B_ml_r2) τρέχει κανονικά.
+
+Οι προσπάθειες μένουν 2 για όλους τους συνδυασμούς. Όποια εκτέλεση αποτύχει μετρά ως αποτυχία στο Success του Ερ. 6.
+
+**Επιλογή «ετικέτες Ερ. 1»:** **χωρίς** (προεπιλογή) το LLM πρέπει να **βρει και να διορθώσει** τα λάθη μόνο του· **με** ετικέτες παίρνει και τη στήλη `q1_error_type`, άρα κάνει μόνο τη διόρθωση. Οι εκτελέσεις με και χωρίς ετικέτες κρατιούνται χωριστά στους πίνακες των Ερ. 6–7.
+
+### Εκτέλεση
+
+- **Στην εφαρμογή:** σελίδα **Ερ. 5** → επιλογή log, μοντέλων, λύσεων, επαναλήψεων → «Εκτέλεση». Η σελίδα δείχνει **τις 4 λύσεις δίπλα-δίπλα** για κάθε λανθασμένο event, και τον κώδικα κάθε εκτέλεσης.
+- **Από το terminal** (και οι 4 συνδυασμοί· προεπιλογή A = gpt-4o-mini, B = gemini-3.8-flash):
+  ```
+  python q5_timestamp_repair/repair_with_llm.py --dataset synthetic --reps 3
+  ```
+  Για να συμπληρωθούν εκτελέσεις που λείπουν χωρίς να ξανατρέξουν όλες: π.χ. `--slots B --rep-from 3 --reps 1` τρέχει μόνο το Μοντέλο B, επανάληψη 3. Τα keys διαβάζονται από τις μεταβλητές `OPENAI_API_KEY` και `GEMINI_API_KEY`. Για άλλο Μοντέλο B: `--provider-b anthropic --model-b claude-haiku-5-5` (με `ANTHROPIC_API_KEY`).
+- **Οι λύσεις χωρίς LLM:** `python q5_timestamp_repair/repair_without_llm.py` (χρειάζεται πρώτα το Ερ. 1).
+
+### Αποτελέσματα χωρίς LLM (σημείο αναφοράς)
+
+**Συνθετικό log:** 27 λανθασμένα timestamps με γνωστή σωστή τιμή. Το Ερ. 1 τα εντοπίζει **όλα**: 19 E1–E4 και 8 E5 (οι 4 ανταλλαγές Evaluate ↔ Approve).
+
+| Σε όλα τα 27 λάθη | Accuracy | Correctness (±15′) | MAE | Precision / Recall | Hallucination |
+|---|---|---|---|---|---|
+| Λύση Α — Στατιστική | 99.4% | 88.9% (24/27) | 5.8 λεπτά | 100% / 100% | 0% |
+| Λύση Β — Random Forest | **100%** | **100% (27/27)** | **4.8 λεπτά** | 100% / 100% | 0% |
+
+| Ανά τύπο | σε ±15′ | MAE |
+|---|---|---|
+| E5 (8 events, ανταλλαγή): και οι δύο λύσεις | 8 / 8 | **0 λεπτά**: η ανταλλαγή δίνει ακριβώς τη σωστή τιμή |
+| E1–E4 (19 events), Λύση Α — Στατιστική | 16 / 19 (84%) | 8.2 λεπτά |
+| E1–E4 (19 events), Λύση Β — Random Forest | **19 / 19 (100%)** | **6.8 λεπτά** |
+
+- Οι δύο λύσεις διαφέρουν **μόνο** στα E1–E4, όπου χρειάζεται εκτίμηση διάρκειας.
+- **Στο αρχικό log** διορθώνονται 29 events (15 E1–E3 και 14 E5). Οι δύο λύσεις διαφέρουν το πολύ 15 λεπτά μεταξύ τους (`q5_timestamp_repair/results/original/corrections.csv`).
+- **Γιατί κερδίζει το ML στο συνθετικό log:** εκεί η διάρκεια εξαρτάται πράγματι από το κόστος και τον χρήστη. Τα σημαντικότερα χαρακτηριστικά του Random Forest είναι activity = Evaluate (0.42) και cost (0.35).
+- **Στο αρχικό log** οι διάρκειες είναι ουσιαστικά τυχαίες (30–120 λεπτά, συσχέτιση με το κόστος r = 0.10), άρα το Random Forest δεν έχει κάτι ουσιαστικό να μάθει.
+- **Συμπέρασμα:** το ML αξίζει μόνο όταν τα χαρακτηριστικά περιέχουν πληροφορία για τη διάρκεια.
+
+Τα αποτελέσματα των LLMs στο ίδιο πρόβλημα βρίσκονται στο [Ερώτημα 6](#ερώτημα-6--πίνακες-22-ποιότητας) (ποιότητα) και στο [Ερώτημα 7](#ερώτημα-7--χρόνος-και-κόστος) (χρόνος και κόστος).
+
+---
+
+## Ερώτημα 6 — Πίνακες 2×2 ποιότητας
+
+> *«Να ετοιμάσετε πίνακες με λάθη για να συγκρίνετε την επίδοση (accuracy, correctness, hallucination, κλπ.) τόσο των LLM μοντέλων που επιλέξατε στο ερώτημα 5, όσο και των διαφορετικών προσεγγίσεων στη διόρθωση-λύση των timestamps. Να δώσετε αποτελέσματα για τουλάχιστον τις μετρικές Accuracy, Precision, Recall, και ότι άλλη μετρική θεωρήσετε χρήσιμη. Χρησιμοποιήστε πίνακα 2Χ2 για κάθε μετρική λάθους: Στήλες → μοντέλο Α, μοντέλο Β, Γραμμές → Λύση Α, Λύση Β (για το πρόβλημα των timestamps).»*
+
+| Αρχείο | Τι κάνει |
+|---|---|
+| `q6_quality_tables/make_tables.py` | Βαθμολογεί κάθε εκτέλεση του Ερ. 5 και φτιάχνει έναν πίνακα 2×2 ανά μετρική |
+| `q6_quality_tables/page.py` | Η σελίδα «Ερ. 6» της εφαρμογής |
+| `q6_quality_tables/results/<log>/` | `per_run_metrics.csv`, `without_llm.csv`, `tables.md` (όλοι οι πίνακες 2×2) |
+
+Εκτέλεση: η σελίδα **Ερ. 6** βαθμολογεί αυτόματα τις εκτελέσεις του Ερ. 5· από το terminal: `python q6_quality_tables/make_tables.py`. Κάθε κελί είναι **μέσος όρος ± τυπική απόκλιση** των 3 επαναλήψεων. Κάθε πίνακας έχει γραμμές Λύση Α / Λύση Β και στήλες Μοντέλο A / Μοντέλο B· όλοι οι πίνακες 2×2 βρίσκονται στο [q6_quality_tables/results/synthetic/tables.md](q6_quality_tables/results/synthetic/tables.md).
+
+**Γιατί το συνθετικό log:** μόνο εκεί ξέρουμε τη **σωστή τιμή** κάθε λανθασμένου timestamp (`data/synthetic_truth.csv`, «gold standard»). Στο αρχικό log ως «σωστά» θεωρούνται τα λάθη του Ερ. 1 («silver standard») και δεν υπολογίζονται Accuracy, Correctness και MAE.
+
+### Οι μετρικές
+
+| Μετρική | Τι μετρά |
+|---|---|
+| **Success** | ποσοστό εκτελέσεων όπου ο κώδικας του LLM έτρεξε χωρίς σφάλμα |
+| **Accuracy** | ποσοστό **όλων** των events που απέχουν ≤ 15 λεπτά από τη σωστή τιμή |
+| **Precision** | από όσα timestamps άλλαξε, πόσα ήταν πράγματι λάθος |
+| **Recall** | από τα πραγματικά λάθη, πόσα άλλαξε |
+| **F1** | αρμονικός μέσος Precision και Recall |
+| **Correctness** | ποσοστό των **λανθασμένων** events που διορθώθηκαν σε ±15 λεπτά |
+| **MAE** | μέση απόκλιση (λεπτά) από τη σωστή τιμή, στα λανθασμένα events |
+| **Detection accuracy** | (TP + TN) / όλα τα events: πόσο σωστά ξεχώρισε λάθη από σωστά |
+| **Trace validity** | ποσοστό cases με 5 events στη σωστή σειρά |
+| **Hallucination** | ποσοστό γραμμών με επινοημένο περιεχόμενο: γραμμές που χάθηκαν ή προστέθηκαν, αλλαγμένα User/Cost, και **μόνο σε όσα events άλλαξε η λύση** χρόνοι που δεν διαβάζονται ή πέφτουν σε άλλη ημέρα. Ένα λάθος που απλώς έμεινε όπως ήταν δεν είναι hallucination (μετρά στο Recall) |
+
+Οι μετρικές ποιότητας υπολογίζονται στις **επιτυχημένες** εκτελέσεις· πόσες πέτυχαν το δείχνει το Success.
+
+**Τι σημαίνει «άλλαξε»:** ο νέος χρόνος διαφέρει από την αρχική τιμή **όπως γράφτηκε** στο αρχείο (π.χ. το `2026-09-13T16` διαβάζεται ως 16:00, το κενό ως «χωρίς τιμή»), ή η λύση δηλώνει τη γραμμή στο `is_corrected`. Έτσι μια λύση που δεν αλλάζει τίποτα παίρνει TP = 0 και Hallucination = 0. Το `is_corrected` μετρά γιατί μια σωστή εκτίμηση ενός E2 μπορεί να πέσει ακριβώς στην ώρα (π.χ. `16:00:00`).
+
+### Σημείο αναφοράς: οι δύο λύσεις χωρίς LLM
+
+| | Accuracy | Precision | Recall | F1 | Correctness | MAE | Trace validity | Hallucination |
+|---|---|---|---|---|---|---|---|---|
+| Λύση Α — Στατιστική | 0.994 | 1.000 | 1.000 | 1.000 | 0.889 | 5.8 | 1.000 | 0.000 |
+| Λύση Β — Random Forest | **1.000** | 1.000 | 1.000 | 1.000 | **1.000** | **4.8** | 1.000 | 0.000 |
+
+- Το Ερ. 1 εντοπίζει και τα 27 λάθη του συνθετικού log (TP = 27, FP = 0, FN = 0, TN = 473). Άρα Precision = Recall = 1 και καμία αλλαγή σε σωστό event.
+- Τα E5 διορθώνονται με ανταλλαγή και δίνουν ακριβώς τη σωστή τιμή. Γι' αυτό και το Trace validity είναι 1.0: και τα 100 cases έχουν πια την κανονική σειρά.
+- Οι δύο λύσεις διαφέρουν μόνο στα 19 E1–E4: σε ±15′ βρίσκονται 16/19 με τη Λύση Α και 19/19 με τη Λύση Β, με MAE 8.2 και 6.8 λεπτά (βλ. [Ερώτημα 5](#αποτελέσματα-χωρίς-llm-σημείο-αναφοράς)).
+- **Αρχικό log** (silver standard = λάθη του Ερ. 1): Precision = Recall = F1 = 1.000 (TP = 29, TN = 471) και Trace validity 1.000 και για τις δύο λύσεις ([q6_quality_tables/results/original/tables.md](q6_quality_tables/results/original/tables.md)).
+
+Οι 11 εκτελέσεις LLM της 26/11 έγιναν με το προηγούμενο prompt («κρίνε μόνο τα timestamps»). Γι' αυτό μεταφέρθηκαν στο `q5_timestamp_repair/archive/` και δεν μετρούν εδώ.
+
+### Αποτελέσματα με LLM (συνθετικό log, 12 εκτελέσεις, 27–28/11/2026)
+
+Μοντέλο A = `gpt-4o-mini-2024-07-18`, Μοντέλο B = `gemini-3.8-flash`, χωρίς ετικέτες του Ερ. 1. Οι πίνακες 2×2 των βασικών μετρικών:
+
+**Success**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 1.000 ± 0.000 | 1.000 ± 0.000 |
+| Λύση Β — Machine Learning | 0.667 ± 0.577 | 1.000 ± 0.000 |
+
+**Accuracy**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 0.957 ± 0.009 | 0.971 ± 0.006 |
+| Λύση Β — Machine Learning | 0.942 ± 0.000 | 0.969 ± 0.001 |
+
+Μια λύση που δεν αλλάζει τίποτα παίρνει ήδη Accuracy 0.952, γιατί η μετρική μετρά **όλα** τα 500 events και τα 473 από αυτά είναι ήδη σωστά. Γι' αυτό οι μετρικές που ξεχωρίζουν πραγματικά τις λύσεις είναι η Correctness, το Recall και το MAE, που μετρούν μόνο τα 27 λάθη.
+
+**Precision**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 0.667 ± 0.577 | 0.841 ± 0.141 |
+| Λύση Β — Machine Learning | 0.500 ± 0.000 | 0.792 ± 0.000 |
+
+Η εκτέλεση A · Λύση Α · r3 δεν άλλαξε τίποτα (TP = FP = 0), άρα η Precision της είναι απροσδιόριστη (0/0). Στον πίνακα μετρά ως 0, γι' αυτό το 0.667 ± 0.577 (οι άλλες δύο επαναλήψεις έχουν Precision 1.0).
+
+**Recall**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 0.148 ± 0.196 | 0.704 ± 0.000 |
+| Λύση Β — Machine Learning | 0.333 ± 0.000 | 0.704 ± 0.000 |
+
+**F1-score**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 0.226 ± 0.281 | 0.763 ± 0.057 |
+| Λύση Β — Machine Learning | 0.400 ± 0.000 | 0.745 ± 0.000 |
+
+**Correctness (±15 λεπτά)**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 0.210 ± 0.171 | 0.481 ± 0.098 |
+| Λύση Β — Machine Learning | 0.111 ± 0.000 | 0.469 ± 0.021 |
+
+**MAE (λεπτά)**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 813499.826 ± 41444.860 | 27.146 ± 5.614 |
+| Λύση Β — Machine Learning | 46.727 ± 0.000 | 30.484 ± 0.139 |
+
+Στο GPT-4o mini, Λύση Α, η τιμή οφείλεται σε **ένα** event: το έτος 2062 του Case_7, που το μοντέλο δεν διόρθωσε ποτέ και απέχει 36 χρόνια από τη σωστή τιμή. Τα λάθη που έμειναν κενά (χωρίς αναγνώσιμο χρόνο) δεν μετρούν στο MAE. Η τιμή δείχνει ότι το MAE επηρεάζεται πολύ από μία ακραία τιμή.
+
+**Detection accuracy**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 0.954 ± 0.011 | 0.976 ± 0.007 |
+| Λύση Β — Machine Learning | 0.946 ± 0.000 | 0.974 ± 0.000 |
+
+**Trace validity**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 0.833 ± 0.023 | 0.960 ± 0.000 |
+| Λύση Β — Machine Learning | 0.900 ± 0.000 | 0.960 ± 0.000 |
+
+**Hallucination**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 0.000 ± 0.000 | 0.000 ± 0.000 |
+| Λύση Β — Machine Learning | 0.008 ± 0.000 | 0.000 ± 0.000 |
+
+**Συνοπτικός πίνακας** (με στρογγυλοποίηση· μέσος όρος ± τυπική απόκλιση όπου η απόκλιση δεν είναι 0):
+
+| | Success | Accuracy | Precision | Recall | F1 | Correctness (±15′) | MAE (λεπτά) | Trace validity | Hallucination |
+|---|---|---|---|---|---|---|---|---|---|
+| A · Λύση Α — Στατιστική | 1.00 | 0.957 ± 0.009 | 0.67 ± 0.58 | 0.15 ± 0.20 | 0.23 ± 0.28 | 0.21 ± 0.17 | 813 500 | 0.83 | 0.000 |
+| A · Λύση Β — ML | **0.67** | 0.942 | 0.50 | 0.33 | 0.40 | 0.11 | 46.7 | 0.90 | 0.008 |
+| B · Λύση Α — Στατιστική | 1.00 | 0.971 ± 0.006 | 0.84 ± 0.14 | 0.70 | 0.76 ± 0.06 | **0.48 ± 0.10** | **27.1 ± 5.6** | 0.96 | 0.000 |
+| B · Λύση Β — ML | 1.00 | 0.969 ± 0.001 | 0.79 | 0.70 | 0.75 | 0.47 ± 0.02 | 30.5 ± 0.1 | 0.96 | 0.000 |
+| Χωρίς LLM · Λύση Α / Β | 1.00 | 0.994 / 1.000 | 1.00 | 1.00 | 1.00 | 0.89 / 1.00 | 5.8 / 4.8 | 1.00 | 0.000 |
+
+**Ανά τύπο λάθους** (events σε ±15′ από τη σωστή τιμή, συνήθης τιμή στις 3 επαναλήψεις):
+
+| | E1 κενό (5) | E2 ελλιπές (5) | E3 αρνητικό (5) | E4 λάθος ημέρα (4) | E5 ανεστραμμένα (8) |
+|---|---|---|---|---|---|
+| Μοντέλο A | 0 | 3 | 0 | 0 | 0 (μία φορά 8/8) |
+| Μοντέλο B | 4–5 | 2–5 | 0 (μία φορά 4/5) | **4** | **0** |
+| Χωρίς LLM (Λύση Β) | 5 | 5 | 5 | 4 | 8 |
+
+### Σχολιασμός
+
+1. **Κανένα LLM δεν λύνει το πρόβλημα όσο καλά όσο οι λύσεις χωρίς LLM.** Το καλύτερο (Gemini, Λύση Α) έχει Correctness 0.48 έναντι 0.89–1.00.
+2. **Το Gemini είναι σαφώς καλύτερο από το GPT-4o mini.** Έχει Success 100%, Recall 0.70 έναντι 0.15–0.33, και βρίσκει πάντα τα E1 και E4. Το GPT-4o mini αφήνει κενά (3–5 μη αναγνώσιμοι χρόνοι ανά εκτέλεση) και δεν βρίσκει ποτέ λάθος ημέρα ή έτος.
+3. **Η οδηγία για τα ανεστραμμένα timestamps εφαρμόστηκε λάθος.** Και τα δύο μοντέλα «ανταλλάσσουν» τον χρόνο όπου ο χρόνος πηγαίνει **πίσω** (E3) με τη **γειτονική** γραμμή. Αυτό αλλάζει ένα σωστό event και αφήνει το E3 λάθος. Έτσι έγινε σε 7 από τις 11 επιτυχημένες εκτελέσεις, με 5–9 FP η καθεμία, ενώ οι υπόλοιπες έχουν 0 FP. Τα πραγματικά E5 φαίνονται στο αρχείο με χρόνο που **αυξάνει**, και τα μοντέλα δεν τα βρίσκουν, γιατί δεν συγκρίνουν με την κανονική σειρά των δραστηριοτήτων. Μόνο μία εκτέλεση (A · Λύση Α · r2) τα βρήκε και τα 8. Γι' αυτό το Trace validity μένει 0.96 και στο Gemini.
+4. **Στατιστική ή ML;** Στα LLMs η Λύση Β δεν βελτιώνει τίποτα. Στο Gemini τα αποτελέσματα είναι σχεδόν ίδια, στο GPT-4o mini χειρότερα, με 1 αποτυχία (`OneHotEncoder(sparse=)`, που δεν υπάρχει στη scikit-learn 1.9 παρότι το prompt γράφει την έκδοση). Το ML βοηθά μόνο όταν ο εντοπισμός των λαθών είναι σωστός, όπως στις λύσεις χωρίς LLM.
+5. **Hallucination ≈ 0:** κανένα μοντέλο δεν πρόσθεσε ή έσβησε γραμμές και δεν άλλαξε User/Cost. Το 0.008 του A · ML είναι 4 χρόνοι που μεταφέρθηκαν σε άλλη ημέρα.
+6. **Επαναληψιμότητα:** με temperature 0 το Gemini δίνει σχεδόν ίδια αποτελέσματα. Το GPT-4o mini, παρά το temperature 0, γράφει διαφορετικό κώδικα σε κάθε επανάληψη (π.χ. Recall 0–0.37 στη Λύση Α).
+
+Όλοι οι αριθμοί για τα LLMs προέρχονται από πραγματικές εκτελέσεις.
+
+### Υποθέσεις και τι έδειξαν τα αποτελέσματα
+
+1. **Το ισχυρότερο μοντέλο θα έχει υψηλότερο Success και Recall.** Επιβεβαιώθηκε: Gemini Success 100%, Recall 0.70· GPT-4o mini Success 83%, Recall 0.15–0.33.
+2. **Η Λύση Β θα έχει χαμηλότερο MAE.** Δεν επιβεβαιώθηκε στα LLMs: στο Gemini το MAE είναι 30.5 λεπτά με τη Λύση Β έναντι 27.1 με τη Λύση Α· στο GPT-4o mini η διαφορά οφείλεται στο έτος 2062 που άφησε η Λύση Α, όχι στο ML.
+3. **Τα ανεστραμμένα timestamps (E5).** Κανένα μοντέλο δεν τα βρήκε σταθερά (μόνο μία εκτέλεση τα βρήκε και τα 8). Γι' αυτό το Gemini έμεινε στο Recall 0.70 (19/27) και στο Trace validity 0.96. Το λάθος ημέρας/έτους (E4) δεν το βρήκε ποτέ το GPT-4o mini, ενώ το Gemini το βρήκε πάντα.
+4. **Hallucination.** Η αλλαγή σωστών timestamps εμφανίστηκε ως false positives (5–9 ανά εκτέλεση, από λάθος ανταλλαγή γειτονικών γραμμών). Hallucination με τον ορισμό μας εμφανίστηκε μόνο ως 4 χρόνοι σε άλλη ημέρα (0.008).
+
+---
+
+## Ερώτημα 7 — Χρόνος και κόστος
+
+> *«Να κάνετε μια απλή συγκριτική μελέτη του χρόνου (πχ. seconds) και του κόστους εκτέλεσης (πχ. tokens) των LLM μοντέλων και των προσεγγίσεων διόρθωσης στο ερώτημα 6.»*
+
+| Αρχείο | Τι κάνει |
+|---|---|
+| `q7_time_cost/make_tables.py` | Υπολογίζει χρόνο, tokens και κόστος κάθε εκτέλεσης του Ερ. 5 και φτιάχνει πίνακες 2×2 |
+| `q7_time_cost/page.py` | Η σελίδα «Ερ. 7» της εφαρμογής (με πεδία για τις τιμές) |
+| `q7_time_cost/results/<log>/` | `per_run_costs.csv`, `tables.md` |
+
+Εκτέλεση: σελίδα **Ερ. 7** της εφαρμογής, ή
+`python q7_time_cost/make_tables.py --price "gpt-4o-mini-2024-07-18=0.15,0.60" --price "gemini-3.8-flash=0.75,3.75"`
+(`--price "μοντέλο=input,output"` σε $ ανά 1M tokens· χρειάζεται μόνο για να αλλάξουν οι τιμές του `KNOWN_PRICES`).
+
+### Τι μετράμε
+
+Ίδια μορφή με το Ερ. 6: ένας πίνακας 2×2 ανά μέγεθος (γραμμές Λύση Α / Β, στήλες Μοντέλο A / B), μέσος όρος ± τυπική απόκλιση. Όλοι οι πίνακες: [q7_time_cost/results/synthetic/tables.md](q7_time_cost/results/synthetic/tables.md).
+
+| Μέγεθος | Τι είναι |
+|---|---|
+| **total_seconds** | llm_seconds + run_seconds |
+| **llm_seconds** | χρόνος μέχρι να απαντήσει το LLM (όλες οι προσπάθειες) |
+| **run_seconds** | χρόνος εκτέλεσης του κώδικα που έγραψε το LLM. Οι βιβλιοθήκες που μπορεί να χρησιμοποιήσει (scikit-learn, scipy) φορτώνονται **πριν** από τη χρονομέτρηση (`PRELOAD` στο `repair_with_llm.py`)· αλλιώς η πρώτη εκτέλεση ML κάθε session θα μετρούσε και ~5 s φόρτωσης |
+| **tokens_in / tokens_out / tokens_total** | όπως τα επιστρέφει το API κάθε εταιρείας. Στο output μετράνε και τα «thinking» tokens (π.χ. Gemini), γιατί χρεώνονται |
+| **cost_usd** | `tokens_in × τιμή_input / 1.000.000 + tokens_out × τιμή_output / 1.000.000` |
+| **attempts** | κλήσεις LLM (1, ή 2 όταν χρειάστηκε διόρθωση του κώδικα) |
+
+Οι τιμές ορίζονται **ανά μοντέλο** (`KNOWN_PRICES` στο `make_tables.py`). Οι τιμές ισχύουν για τον Νοέμβριο 2026 (πηγή: σελίδες τιμών OpenAI και Google AI).
+
+| Μοντέλο | $ / 1M input | $ / 1M output |
+|---|---|---|
+| `gpt-4o-mini-2024-07-18` | 0.15 | 0.60 |
+| `gpt-4o-2024-11-20` | 2.50 | 10.00 |
+| `claude-haiku-5-5` | 0.10 | 0.50 |
+| `claude-sonnet-5-5` | 2.00 | 10.00 |
+| `gemini-3.8-flash` | 0.75 (1.50 από 1/1/2027) | 3.75 (7.50 από 1/1/2027) |
+
+Στη σελίδα Ερ. 7 οι τιμές αλλάζουν, και για άλλο μοντέλο συμπληρώνονται· από το terminal με `--price "μοντέλο=input,output"`.
+
+**Σημείο αναφοράς:** οι λύσεις χωρίς LLM δεν χρησιμοποιούν tokens (0 $). Οι χρόνοι στο `q5_timestamp_repair/results/<log>/times.csv` είναι από μία εκτέλεση του `repair_without_llm.py` (27/11/2026, μετά την προσθήκη του E5):
+
+| Log | Λύση Α — Στατιστική | Λύση Β — Random Forest |
+|---|---|---|
+| Αρχικό | 0.29 s | 2.50 s |
+| Συνθετικό | 0.28 s | 2.40 s |
+
+Η scikit-learn φορτώνεται πριν από τη χρονομέτρηση, άρα οι χρόνοι είναι μόνο ο υπολογισμός· η Λύση Β είναι πιο αργή λόγω της εκπαίδευσης του Random Forest (300 δέντρα). Οι χρόνοι αλλάζουν με τον φόρτο του υπολογιστή: στις 26/11, στο ίδιο μηχάνημα, μετρήσαμε 0.1–0.3 s για τη Λύση Α και 0.8–2.8 s για τη Λύση Β. Γι' αυτό συγκρίνουμε τάξεις μεγέθους και όχι δεκαδικά.
+
+### Αποτελέσματα με LLM (συνθετικό log, 12 εκτελέσεις, 27–28/11/2026)
+
+**Συνολικός χρόνος (s)**
+
+| | Μοντέλο A (gpt-4o-mini) | Μοντέλο B (gemini-3.8-flash) |
+|---|---|---|
+| Λύση Α — Στατιστική | 11.25 ± 4.68 | 244.23 ± 20.70 |
+| Λύση Β — Machine Learning | 13.24 ± 6.10 | 145.37 ± 96.23 |
+
+**Χρόνος απάντησης LLM / χρόνος εκτέλεσης κώδικα (s)**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 11.08 ± 4.69 / 0.17 ± 0.04 | 244.16 ± 20.70 / 0.07 ± 0.02 |
+| Λύση Β — Machine Learning | 12.95 ± 6.23 / 0.28 ± 0.13 | 143.92 ± 97.71 / 1.45 ± 1.49 |
+
+**Tokens (input / output / σύνολο)**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 1431 ± 868 / 746 ± 262 / 2178 ± 1129 | 1098 ± 0 / 31699 ± 2402 / 32797 ± 2402 |
+| Λύση Β — Machine Learning | 1532 ± 975 / 951 ± 482 / 2483 ± 1457 | 1138 ± 0 / 19747 ± 13754 / 20885 ± 13754 |
+
+**Κόστος ανά εκτέλεση ($)**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 0.00066 ± 0.00029 | 0.11969 ± 0.00901 |
+| Λύση Β — Machine Learning | 0.00080 ± 0.00044 | 0.07491 ± 0.05158 |
+
+**Κλήσεις LLM (προσπάθειες)**
+
+| | Μοντέλο A | Μοντέλο B |
+|---|---|---|
+| Λύση Α — Στατιστική | 1.33 ± 0.58 | 1.00 ± 0.00 |
+| Λύση Β — Machine Learning | 1.33 ± 0.58 | 1.00 ± 0.00 |
+
+**Συνοπτικά, μαζί με τις λύσεις χωρίς LLM:**
+
+| | Συνολικός χρόνος | Output tokens | Κόστος / εκτέλεση |
+|---|---|---|---|
+| Μοντέλο A · Λύση Α | 11.3 ± 4.7 s | 746 ± 262 | 0.0007 $ |
+| Μοντέλο A · Λύση Β | 13.2 ± 6.1 s | 951 ± 482 | 0.0008 $ |
+| Μοντέλο B · Λύση Α | 244.2 ± 20.7 s | 31 699 ± 2 402 | 0.120 $ |
+| Μοντέλο B · Λύση Β | 145.4 ± 96.2 s | 19 747 ± 13 754 | 0.075 $ |
+| Χωρίς LLM · Λύση Α / Β | 0.28 / 2.40 s | 0 | 0 $ |
+
+### Σχολιασμός
+
+- Σύνολο πειράματος: **0.59 $**, από τα οποία 0.58 $ για το Gemini και 0.004 $ για το GPT-4o mini.
+- Το Gemini είναι **11–22 φορές πιο αργό** και περίπου **130 φορές ακριβότερο** ανά εκτέλεση. Η ποιότητά του (Ερ. 6) είναι σαφώς καλύτερη, αλλά παραμένει πολύ χαμηλότερη από τις λύσεις χωρίς LLM.
+- Σχεδόν όλα τα output tokens του Gemini είναι «thinking» tokens. Ο κώδικας που επιστρέφει είναι περίπου 200–280 γραμμές, ενώ του GPT-4o mini 54–86.
+- Το Gemini έχει μεγάλη διακύμανση. Η εκτέλεση B · ML · r3 χρειάστηκε 3 946 output tokens και 31 s, ενώ οι άλλες δύο περίπου 27 000–29 000 tokens και περίπου 200 s, με σχεδόν το ίδιο αποτέλεσμα.
+- Ο χρόνος εκτέλεσης του κώδικα είναι κάτω από 3.2 s παντού. Ο χρόνος κάθε λύσης με LLM είναι **σχεδόν μόνο ο χρόνος απάντησης** του μοντέλου.
+- Μόνο το GPT-4o mini χρειάστηκε 2η προσπάθεια (2 από 6 εκτελέσεις), άρα εκεί και διπλά tokens: η αξιοπιστία του κώδικα έχει και οικονομικό κόστος.
+- Τα tokens δεν συγκρίνονται 1 προς 1 ανάμεσα σε εταιρείες, γιατί κάθε εταιρεία χωρίζει το κείμενο σε tokens με διαφορετικό τρόπο. Γι' αυτό συγκρίνουμε κυρίως το **κόστος σε $** και τον **χρόνο**.
+- Οι λύσεις χωρίς LLM είναι 1–3 τάξεις μεγέθους ταχύτερες, δωρεάν και (Ερ. 6) πιο ακριβείς.
+
+---
+
+## Βιβλιογραφία
+
+[1] A. Berti, S. J. van Zelst, and W. M. P. van der Aalst, "Process Mining for Python (PM4Py): Bridging the gap between process- and data science," in *Proc. ICPM Demo Track*, 2019, arXiv:1905.06169.
+
+[2] W. M. P. van der Aalst, A. J. M. M. Weijters, and L. Maruster, "Workflow mining: Discovering process models from event logs," *IEEE Trans. Knowl. Data Eng.*, vol. 16, no. 9, pp. 1128–1142, 2004.
+
+[3] A. J. M. M. Weijters and W. M. P. van der Aalst, "Rediscovering workflow models from event-based data using Little Thumb," *Integr. Comput.-Aided Eng.*, vol. 10, no. 2, pp. 151–162, 2003.
+
+[4] S. J. J. Leemans, D. Fahland, and W. M. P. van der Aalst, "Discovering block-structured process models from event logs — A constructive approach," in *Proc. PETRI NETS 2013*, LNCS, vol. 7927, Springer, 2013, pp. 311–329.
+
+[5] J. Muñoz-Gama and J. Carmona, "A fresh look at precision in process conformance," in *Proc. BPM 2010*, LNCS, vol. 6336, Springer, 2010, pp. 211–226.
+
+[6] P. M. Dixit et al., "Detection and interactive repair of event ordering imperfection in process logs," in *Proc. CAiSE 2018*, LNCS, vol. 10816, Springer, 2018, pp. 274–290.
+
+[7] W. M. P. van der Aalst, *Process Mining: Data Science in Action*, 2nd ed. Berlin, Germany: Springer, 2016.
+
+[8] R. P. J. C. Bose, R. S. Mans, and W. M. P. van der Aalst, "Wanna improve process mining results?," in *Proc. IEEE Symp. Comput. Intell. Data Mining (CIDM)*, 2013, pp. 127–134.
+
+[9] S. Suriadi, R. Andrews, A. H. M. ter Hofstede, and M. T. Wynn, "Event log imperfection patterns for process mining: Towards a systematic approach to cleaning event logs," *Inf. Syst.*, vol. 64, pp. 132–150, 2017.
+
+[10] S. Song, Y. Cao, and J. Wang, "Cleaning timestamps with temporal constraints," *Proc. VLDB Endow.*, vol. 9, no. 10, pp. 708–719, 2016.
+
+[11] A. Rogge-Solti, R. S. Mans, W. M. P. van der Aalst, and M. Weske, "Improving documentation by repairing event logs," in *Proc. PoEM 2013*, LNBIP, vol. 165, Springer, 2013, pp. 129–144.
+
+[12] R. J. A. Little and D. B. Rubin, *Statistical Analysis with Missing Data*, 3rd ed. Hoboken, NJ, USA: Wiley, 2019.
+
+[13] N. Tax, I. Verenich, M. La Rosa, and M. Dumas, "Predictive business process monitoring with LSTM neural networks," in *Proc. CAiSE 2017*, LNCS, vol. 10253, Springer, 2017, pp. 477–492.
+
+[14] L. Breiman, "Random forests," *Mach. Learn.*, vol. 45, no. 1, pp. 5–32, 2001.
+
+[15] D. J. Stekhoven and P. Bühlmann, "MissForest—Non-parametric missing value imputation for mixed-type data," *Bioinformatics*, vol. 28, no. 1, pp. 112–118, 2012.
+
+[16] M. Chen et al., "Evaluating large language models trained on code," arXiv:2107.03374, 2021.
+
+[17] Z. Ji et al., "Survey of hallucination in natural language generation," *ACM Comput. Surv.*, vol. 55, no. 12, 2023.
+
+[18] A. Berti, D. Schuster, and W. M. P. van der Aalst, "Abstractions, scenarios, and prompt definitions for process mining with LLMs: A case study," in *Proc. BPM 2023 Workshops*, 2023, arXiv:2307.02194.

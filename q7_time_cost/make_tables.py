@@ -30,7 +30,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 Q5 = ROOT / "q5_timestamp_repair" / "results"
 SOLUTIONS = {"statistical": "Λύση Α — Στατιστική", "ml": "Λύση Β — Machine Learning"}
-# $ ανά 1M tokens (input, output), όπως ίσχυαν τον Νοέμβριο 2026. ΕΛΕΓΞΤΕ τις πριν από την αναφορά.
+# $ ανά 1M tokens (input, output), όπως ίσχυαν τον Νοέμβριο 2026. Πηγή: σελίδες τιμών OpenAI και Google.
 KNOWN_PRICES = {
     "gpt-4o-mini-2024-07-18": (0.15, 0.60),
     "gpt-4o-2024-11-20": (2.50, 10.00),
