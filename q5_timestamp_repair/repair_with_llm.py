@@ -176,6 +176,13 @@ FORBIDDEN_NAMES = {"open", "exec", "eval", "compile", "__import__", "globals", "
 FORBIDDEN_METHODS = {"to_csv", "to_excel", "to_pickle", "to_parquet", "read_csv", "read_pickle", "system"}
 
 
+# Πλάγιοι δρόμοι προς αρχεία, δίκτυο ή μεταβλητές περιβάλλοντος (π.χ. pd.io.common.os.environ, pd.read_table,
+# fig.write_html, df.to_json). Τα .to_* επιτρέπονται μόνο αν είναι μετατροπές μέσα στη μνήμη.
+SAFE_TO = {"to_datetime", "to_numeric", "to_timedelta", "to_frame", "to_dict", "to_list", "to_numpy", "to_period",
+           "to_records", "to_series", "to_pydatetime", "to_timestamp", "to_flat_index", "to_string"}
+BLOCKED_ATTRS = {"io", "os", "sys", "environ", "getenv", "system", "popen", "subprocess", "builtins", "loader", "spec"}
+
+
 def check_code(code):
     """Απορρίπτει κώδικα που θα μπορούσε να πειράξει αρχεία, δίκτυο ή το σύστημα."""
     for node in ast.walk(ast.parse(code)):
@@ -186,7 +193,10 @@ def check_code(code):
                     raise ValueError(f"Δεν επιτρέπεται το import: {name}")
         elif isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:
             raise ValueError(f"Δεν επιτρέπεται: {node.id}")
-        elif isinstance(node, ast.Attribute) and (node.attr.startswith("__") or node.attr in FORBIDDEN_METHODS):
+        elif isinstance(node, ast.Attribute) and (
+                node.attr.startswith("__") or node.attr in FORBIDDEN_METHODS or node.attr in BLOCKED_ATTRS
+                or node.attr.startswith(("read_", "write_", "save", "load", "fromfile", "tofile"))
+                or (node.attr.startswith("to_") and node.attr not in SAFE_TO)):
             raise ValueError(f"Δεν επιτρέπεται: .{node.attr}")
 
 
