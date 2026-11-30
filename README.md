@@ -20,7 +20,6 @@
 7. [Ερώτημα 5 — Διόρθωση timestamps: 2 LLMs × 2 λύσεις](#ερώτημα-5--διόρθωση-timestamps-2-llms--2-λύσεις)
 8. [Ερώτημα 6 — Πίνακες 2×2 ποιότητας](#ερώτημα-6--πίνακες-22-ποιότητας)
 9. [Ερώτημα 7 — Χρόνος και κόστος](#ερώτημα-7--χρόνος-και-κόστος)
-10. [Βιβλιογραφία](#βιβλιογραφία)
 
 ---
 
@@ -185,7 +184,7 @@ q7_time_cost/                 Ερώτημα 7: υπολογισμός χρόν�
 
 ### Μέθοδος (χωρίς LLM)
 
-Το CSV διαβάζεται **ως κείμενο**, ώστε το pandas να μη «διορθώσει» σιωπηλά κανένα λάθος. Η ανάλυση γίνεται με pandas και PM4Py [1].
+Το CSV διαβάζεται **ως κείμενο**, ώστε το pandas να μη «διορθώσει» σιωπηλά κανένα λάθος. Η ανάλυση γίνεται με pandas και PM4Py.
 
 Ελέγχουμε τα ίδια τα timestamps **και** τη σειρά των δραστηριοτήτων που προκύπτει από αυτά. Οι κανόνες στηρίζονται σε τρεις ιδιότητες των σωστών events:
 
@@ -249,7 +248,7 @@ E1 5, E2 5, E3 5, E4 4, E5 8 (cases 25, 34, 59, 80). Εντοπίζονται **
 
 ### Μέθοδος
 
-Χρησιμοποιούμε τους α-miner [2], heuristic miner [3] και inductive miner [4] του PM4Py [1]. Κάθε αλγόριθμος τρέχει σε δύο εκδοχές του log, για να φανεί πώς επηρεάζουν τα λάθη το μοντέλο:
+Χρησιμοποιούμε τους α-miner, heuristic miner και inductive miner του PM4Py. Κάθε αλγόριθμος τρέχει σε δύο εκδοχές του log, για να φανεί πώς επηρεάζουν τα λάθη το μοντέλο:
 
 - **raw:** όπως το διαβάζει το PM4Py, με τα λάθη,
 - **repaired:** μετά τη διόρθωση των 29 λαθών timestamp του Ερωτήματος 1 (E1, E2, E3, E5) με το Ερώτημα 5 (Λύση Α, στατιστική).
@@ -257,7 +256,7 @@ E1 5, E2 5, E3 5, E4 4, E5 8 (cases 25, 34, 59, 80). Εντοπίζονται **
 **Ορισμοί:**
 
 - **Fitness:** πόσο καλά «χωράει» το log στο μοντέλο (token-based replay).
-- **Precision:** αν το μοντέλο επιτρέπει συμπεριφορά που δεν υπάρχει στο log (token-based replay, ETConformance [5]).
+- **Precision:** αν το μοντέλο επιτρέπει συμπεριφορά που δεν υπάρχει στο log (token-based replay, ETConformance).
 - **Sound:** κάθε case μπορεί να ολοκληρωθεί σωστά, χωρίς αδιέξοδα.
 - **Silent transition:** «αόρατο» βήμα που επιτρέπει παράλειψη δραστηριοτήτων.
 
@@ -287,7 +286,7 @@ Variants: 5 στο raw, **1** στο repaired. Και τα 100 cases ακολο�
 - Υπάρχει trace που ξεκινά από Verify (κενό Register στο Case_77) και trace Register → Evaluate (κενό Verify στο Case_28). Γι' αυτό ο α-miner φτιάχνει επιπλέον places και το δίκτυο βγαίνει **μη sound**.
 - Συγκεκριμένα, το Verify έχει **δύο places εισόδου**: την αρχική place και την έξοδο του Register. Όταν εκτελεστεί το Register, παίρνει το token της αρχικής place, άρα το Verify δεν μπορεί πια να εκτελεστεί. Γι' αυτό κανένα trace δεν «παίζεται» χωρίς λάθος (0% τέλεια traces).
 - Η precision 1.000 στο raw δεν έχει νόημα όταν κανένα trace δεν χωράει στο μοντέλο.
-- Επειδή εμφανίζονται και οι δύο σειρές Evaluate/Approve (λόγω των E3 και των 7 cases με ανεστραμμένα timestamps, E5), τις θεωρεί **παράλληλες**. Είναι τυπικό αποτέλεσμα λανθασμένης σειράς events [6].
+- Επειδή εμφανίζονται και οι δύο σειρές Evaluate/Approve (λόγω των E3 και των 7 cases με ανεστραμμένα timestamps, E5), τις θεωρεί **παράλληλες**. Είναι τυπικό αποτέλεσμα λανθασμένης σειράς events.
 
 **Heuristic miner: πιο ανθεκτικός.**
 
@@ -391,7 +390,7 @@ Variants: 5 στο raw, **1** στο repaired. Και τα 100 cases ακολο�
 2. Το LLM παίρνει **μόνο** αυτό το JSON και γράφει 5–7 προτάσεις, στο ύφος του παραδείγματος της εκφώνησης, με μία σύσταση στο τέλος.
 3. Η `check_numbers()` ελέγχει ότι **κάθε αριθμός** της περίληψης υπάρχει στο JSON και δίνει ποσοστό «grounded» (μέτρο hallucination).
 
-Enhancement σημαίνει εμπλουτισμός του trace με πληροφορία επιδόσεων (χρόνοι, κόστος, bottlenecks) και οργανωσιακή πληροφορία (ποιος έκανε τι) [7].
+Enhancement σημαίνει εμπλουτισμός του trace με πληροφορία επιδόσεων (χρόνοι, κόστος, bottlenecks) και οργανωσιακή πληροφορία (ποιος έκανε τι).
 
 ### Παράδειγμα: Case_60
 
@@ -428,13 +427,25 @@ Enhancement σημαίνει εμπλουτισμός του trace με πληρ
 
 ### Βιβλιογραφική ανασκόπηση
 
-**Το πρόβλημα.** Η ποιότητα των δεδομένων είναι προϋπόθεση για αξιόπιστο process mining. Οι Bose κ.ά. [8] κατατάσσουν τα προβλήματα ποιότητας των event logs σε κατηγορίες (ελλείπουσες, λανθασμένες, ανακριβείς και άσχετες τιμές) και επισημαίνουν ότι τα timestamps είναι το πιο ευάλωτο χαρακτηριστικό, επειδή καθορίζουν τη σειρά των events και επομένως το μοντέλο που ανακαλύπτεται. Οι Suriadi κ.ά. [9] περιγράφουν επαναλαμβανόμενα «μοτίβα ατελειών» (π.χ. *form-based event capture*, *unanchored event*, *inadvertent time travel*)· το τελευταίο αντιστοιχεί στα E3 και E4 του log μας. Οι Dixit κ.ά. [6] δείχνουν ότι λάθη στη σειρά των events οδηγούν σε μοντέλα με ψευδή παραλληλία και προτείνουν εντοπισμό και διόρθωση με βάση τη σειρά της διαδικασίας. Αυτό ακολουθούμε και εμείς: η κανονική σειρά βγαίνει από το συχνότερο variant, και όταν οι χρόνοι δύο βημάτων τα βάζουν σε σειρά που δεν υπάρχει στη διαδικασία (E5), τα δύο timestamps ανταλλάσσονται. Έτσι χάνεται η ψευδής παραλληλία στα μοντέλα του Ερ. 2.
+**Το πρόβλημα.** Οι Bose, Mans και van der Aalst επισημαίνουν ότι τα timestamps είναι το πιο ευάλωτο χαρακτηριστικό ενός event log, επειδή καθορίζουν τη σειρά των events και άρα το μοντέλο που ανακαλύπτεται. Οι Dixit κ.ά. δείχνουν ότι λάθη στη σειρά των events δίνουν ψευδή παραλληλία και προτείνουν διόρθωση με βάση τη σειρά της διαδικασίας. Αυτό κάνουμε και εμείς με το E5.
 
-**Λύση Α — Στατιστική επεξεργασία.** Βασίζεται σε ανθεκτικές (robust) εκτιμήσεις και χρονικούς περιορισμούς. Η διάμεσος και το IQR επηρεάζονται ελάχιστα από ακραίες τιμές, σε αντίθεση με τον μέσο όρο και την τυπική απόκλιση, και είναι η τυπική επιλογή σε μικρά δείγματα. Οι Song κ.ά. [10] διατυπώνουν τη διόρθωση timestamps ως πρόβλημα ικανοποίησης χρονικών περιορισμών: ένα timestamp πρέπει να βρίσκεται μεταξύ των γειτονικών events και να σέβεται τις τυπικές διάρκειες. Οι Rogge-Solti κ.ά. [11] επιδιορθώνουν ελλείποντα events και timestamps με στοχαστικά χρονικά μοντέλα της διαδικασίας. Η υλοποίησή μας είναι η απλούστερη μορφή αυτών των ιδεών: παρεμβολή (interpolation) ανάμεσα στους σωστούς γείτονες με βάρη τις διάμεσες διάρκειες, δηλαδή *single imputation* υπό την υπόθεση MAR [12]. Την επιλέξαμε γιατί είναι διαφανής, δεν χρειάζεται εκπαίδευση, δουλεύει με πολύ λίγα δεδομένα (100 cases) και αποτελεί ισχυρό baseline.
+**Λύση Α (Στατιστική).** Στηρίζεται σε ανθεκτικές (robust) εκτιμήσεις και σε χρονικούς περιορισμούς.
 
-**Λύση Β — Πρόβλεψη με Machine Learning.** Η πρόβλεψη χρόνων είναι ώριμο πεδίο (*predictive process monitoring*)· οι Tax κ.ά. [13] χρησιμοποιούν LSTM για την επόμενη δραστηριότητα και τον χρόνο της. Για μικρά πινακοποιημένα δεδομένα, όμως, τα Random Forests [14] είναι συνήθως προτιμότερα: χειρίζονται μη γραμμικές σχέσεις και αλληλεπιδράσεις (π.χ. χρήστης × δραστηριότητα), χρειάζονται ελάχιστη ρύθμιση, δεν υπερπροσαρμόζονται εύκολα χάρη στο bagging και δίνουν feature importance. Το MissForest [15] έδειξε ότι αποδίδουν πολύ καλά ως μέθοδος imputation σε μικτά (κατηγορικά και αριθμητικά) δεδομένα. Την επιλέξαμε γιατί, αν η διάρκεια εξαρτάται από τα χαρακτηριστικά του event (π.χ. οι ακριβότερες απαιτήσεις αξιολογούνται πιο αργά), το ML αξιοποιεί αυτή την πληροφορία, ενώ η διάμεσος την αγνοεί.
+- Η διάμεσος και το IQR επηρεάζονται ελάχιστα από ακραίες τιμές.
+- Οι Song, Cao και Wang διατυπώνουν τη διόρθωση timestamps ως πρόβλημα χρονικών περιορισμών: ένα timestamp πρέπει να βρίσκεται μεταξύ των γειτονικών events.
 
-**Ο ρόλος των LLMs.** Τα LLMs έχουν αξιόλογη ικανότητα παραγωγής κώδικα [16] αλλά και γνωστή τάση για hallucinations, δηλαδή περιεχόμενο που δεν στηρίζεται στην είσοδο [17]. Για το process mining, οι Berti κ.ά. [18] προτείνουν να δίνονται στο μοντέλο αφαιρέσεις (abstractions) του log αντί για τα ακατέργαστα δεδομένα. Ακολουθώντας αυτή τη λογική, στην υλοποίησή μας τα LLMs **δεν παράγουν απευθείας timestamps**: παράγουν **κώδικα** που εφαρμόζει τη ζητούμενη μέθοδο, ο οποίος εκτελείται πάνω στα πραγματικά δεδομένα και αξιολογείται αντικειμενικά (Ερ. 6).
+Η δική μας υλοποίηση είναι η απλούστερη μορφή αυτών των ιδεών: παρεμβολή ανάμεσα στους σωστούς γείτονες του case, με βάρη τις διάμεσες διάρκειες των βημάτων. Είναι ουσιαστικά single imputation. Την επιλέξαμε γιατί είναι διαφανής, δεν χρειάζεται εκπαίδευση και δουλεύει με μόλις 100 cases.
+
+**Λύση Β (Machine Learning).** Η πρόβλεψη χρόνων στις διαδικασίες είναι ώριμο πεδίο, το predictive process monitoring. Για μικρά πινακοποιημένα δεδομένα επιλέξαμε Random Forest (Breiman), για τέσσερις λόγους:
+
+- χειρίζεται μη γραμμικές σχέσεις (π.χ. χρήστης × δραστηριότητα),
+- θέλει ελάχιστη ρύθμιση,
+- δεν υπερπροσαρμόζεται εύκολα, χάρη στο bagging,
+- δίνει feature importance, άρα είναι ερμηνεύσιμο.
+
+Το MissForest (Stekhoven και Bühlmann) έχει δείξει ότι τα Random Forests αποδίδουν πολύ καλά στο imputation μικτών δεδομένων. Το μοντέλο μας εκπαιδεύεται στα σωστά events και προβλέπει τη διάρκεια κάθε βήματος από τη δραστηριότητα, τον χρήστη, το κόστος και τον προηγούμενο χρήστη και κόστος. Αν η διάρκεια εξαρτάται από αυτά τα χαρακτηριστικά, το ML την αξιοποιεί, ενώ η διάμεσος την αγνοεί.
+
+**Ο ρόλος των LLMs.** Τα LLMs γράφουν καλό κώδικα αλλά έχουν και γνωστή τάση για hallucinations. Γι' αυτό δεν ζητάμε από το LLM να δώσει τα σωστά timestamps για 500 γραμμές. Του δίνουμε μια αφαίρεση του log και ζητάμε κώδικα, που εκτελείται στα πραγματικά δεδομένα και αξιολογείται αντικειμενικά.
 
 ### Οι δύο λύσεις
 
@@ -783,43 +794,3 @@ Enhancement σημαίνει εμπλουτισμός του trace με πληρ
 - Μόνο το GPT-4o mini χρειάστηκε 2η προσπάθεια (2 από 6 εκτελέσεις), άρα εκεί και διπλά tokens: η αξιοπιστία του κώδικα έχει και οικονομικό κόστος.
 - Τα tokens δεν συγκρίνονται 1 προς 1 ανάμεσα σε εταιρείες, γιατί κάθε εταιρεία χωρίζει το κείμενο σε tokens με διαφορετικό τρόπο. Γι' αυτό συγκρίνουμε κυρίως το **κόστος σε $** και τον **χρόνο**.
 - Οι λύσεις χωρίς LLM είναι 1–3 τάξεις μεγέθους ταχύτερες, δωρεάν και (Ερ. 6) πιο ακριβείς.
-
----
-
-## Βιβλιογραφία
-
-[1] A. Berti, S. J. van Zelst, and W. M. P. van der Aalst, "Process Mining for Python (PM4Py): Bridging the gap between process- and data science," in *Proc. ICPM Demo Track*, 2019, arXiv:1905.06169.
-
-[2] W. M. P. van der Aalst, A. J. M. M. Weijters, and L. Maruster, "Workflow mining: Discovering process models from event logs," *IEEE Trans. Knowl. Data Eng.*, vol. 16, no. 9, pp. 1128–1142, 2004.
-
-[3] A. J. M. M. Weijters and W. M. P. van der Aalst, "Rediscovering workflow models from event-based data using Little Thumb," *Integr. Comput.-Aided Eng.*, vol. 10, no. 2, pp. 151–162, 2003.
-
-[4] S. J. J. Leemans, D. Fahland, and W. M. P. van der Aalst, "Discovering block-structured process models from event logs — A constructive approach," in *Proc. PETRI NETS 2013*, LNCS, vol. 7927, Springer, 2013, pp. 311–329.
-
-[5] J. Muñoz-Gama and J. Carmona, "A fresh look at precision in process conformance," in *Proc. BPM 2010*, LNCS, vol. 6336, Springer, 2010, pp. 211–226.
-
-[6] P. M. Dixit et al., "Detection and interactive repair of event ordering imperfection in process logs," in *Proc. CAiSE 2018*, LNCS, vol. 10816, Springer, 2018, pp. 274–290.
-
-[7] W. M. P. van der Aalst, *Process Mining: Data Science in Action*, 2nd ed. Berlin, Germany: Springer, 2016.
-
-[8] R. P. J. C. Bose, R. S. Mans, and W. M. P. van der Aalst, "Wanna improve process mining results?," in *Proc. IEEE Symp. Comput. Intell. Data Mining (CIDM)*, 2013, pp. 127–134.
-
-[9] S. Suriadi, R. Andrews, A. H. M. ter Hofstede, and M. T. Wynn, "Event log imperfection patterns for process mining: Towards a systematic approach to cleaning event logs," *Inf. Syst.*, vol. 64, pp. 132–150, 2017.
-
-[10] S. Song, Y. Cao, and J. Wang, "Cleaning timestamps with temporal constraints," *Proc. VLDB Endow.*, vol. 9, no. 10, pp. 708–719, 2016.
-
-[11] A. Rogge-Solti, R. S. Mans, W. M. P. van der Aalst, and M. Weske, "Improving documentation by repairing event logs," in *Proc. PoEM 2013*, LNBIP, vol. 165, Springer, 2013, pp. 129–144.
-
-[12] R. J. A. Little and D. B. Rubin, *Statistical Analysis with Missing Data*, 3rd ed. Hoboken, NJ, USA: Wiley, 2019.
-
-[13] N. Tax, I. Verenich, M. La Rosa, and M. Dumas, "Predictive business process monitoring with LSTM neural networks," in *Proc. CAiSE 2017*, LNCS, vol. 10253, Springer, 2017, pp. 477–492.
-
-[14] L. Breiman, "Random forests," *Mach. Learn.*, vol. 45, no. 1, pp. 5–32, 2001.
-
-[15] D. J. Stekhoven and P. Bühlmann, "MissForest—Non-parametric missing value imputation for mixed-type data," *Bioinformatics*, vol. 28, no. 1, pp. 112–118, 2012.
-
-[16] M. Chen et al., "Evaluating large language models trained on code," arXiv:2107.03374, 2021.
-
-[17] Z. Ji et al., "Survey of hallucination in natural language generation," *ACM Comput. Surv.*, vol. 55, no. 12, 2023.
-
-[18] A. Berti, D. Schuster, and W. M. P. van der Aalst, "Abstractions, scenarios, and prompt definitions for process mining with LLMs: A case study," in *Proc. BPM 2023 Workshops*, 2023, arXiv:2307.02194.
